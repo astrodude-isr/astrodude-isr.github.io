@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="servo.css?v=mascot">
-  <script type="module" src="servo.js?v=mascot"></script>
+  <link rel="stylesheet" href="servo.css?v=studio">
+  <script type="module" src="servo.js?v=studio"></script>
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -73,16 +73,23 @@
         <button class="servo-close" type="button" aria-label="Close SERVO">×</button>
       </div>
       <div class="servo-log" role="log" aria-label="Conversation" tabindex="0">
-        <p class="servo-reply"><span class="servo-author"><img src="/servo-mascot.png" alt="" width="30" height="27"><strong>SERVO</strong></span>Hi, I'm SERVO. Ask me about Interstellar Robotics, space, or technology.<br>
+        <p class="servo-reply"><span class="servo-author"><img src="/servo-mascot.png" alt="" width="30" height="27"><strong>SERVO</strong></span>Ask me a question, describe an image, or give me text to speak.<br>
           <a href="#mission">Our mission</a> · <a href="https://astrodude-isr.github.io/starbound/">Play Starbound ↗</a>
         </p>
       </div>
       <p class="servo-status" role="status"></p>
       <form class="servo-form">
-        <input aria-label="Message to SERVO" placeholder="Ask SERVO a question…" required maxlength="1000" autocomplete="off">
-        <button type="submit">Send</button>
+        <select class="servo-mode" aria-label="SERVO mode">
+          <option value="chat">Chat</option>
+          <option value="image">Create image</option>
+          <option value="audio">Create speech</option>
+        </select>
+        <div class="servo-compose">
+          <textarea aria-label="Message to SERVO" placeholder="Ask SERVO a question…" required maxlength="1500" rows="2"></textarea>
+          <button type="submit">Send</button>
+        </div>
       </form>
-      <p class="servo-note">Messages are processed by Cloudflare AI for replies. Avoid sharing personal information. <a style="color: var(--gold)" href="https://isr-servo.heetshah0619.workers.dev/">Open standalone chat ↗</a></p>
+      <p class="servo-note">Cloudflare AI processes your prompts. Avoid sharing personal information. <a style="color: var(--gold)" href="https://isr-servo.heetshah0619.workers.dev/">Open standalone chat ↗</a></p>
     </section>
   </div>
 </body>

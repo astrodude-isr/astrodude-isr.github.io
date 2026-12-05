@@ -64,8 +64,10 @@
 .servo-log .servo-user { margin-left: auto; background: #282014; }
 .servo-status, .servo-note { margin: 0; padding: 5px 14px; font-size: 12px; color: #beb5a2; }
 .servo-status:empty { padding: 0; }
-.servo-form { display: flex; gap: 8px; padding: 8px 14px 0; }
-.servo-form input {
+.servo-form { display: grid; gap: 8px; padding: 8px 14px 0; }
+.servo-compose { display: flex; gap: 8px; align-items: stretch; }
+.servo-mode { width: fit-content; min-height: 36px; color: var(--gold); }
+.servo-mode, .servo-form textarea {
   flex: 1;
   min-width: 0;
   padding: 8px;
@@ -73,4 +75,13 @@
   background: var(--bg);
   color: var(--white);
   font: 16px var(--display);
+}
+.servo-form textarea { resize: none; }
+.servo-log .servo-media { width: 100%; }
+.servo-result { display: block; max-width: 100%; width: 100%; margin: 6px 0; }
+.servo-standalone { position: static; width: min(680px, calc(100% - 24px)); margin: 12px auto; }
+.servo-standalone .servo-panel {
+  position: static;
+  width: 100%;
+  height: min(720px, calc(100dvh - 24px));
 }
