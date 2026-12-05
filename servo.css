@@ -1,0 +1,73 @@
+.servo {
+  position: fixed;
+  inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto;
+  z-index: 10;
+}
+
+.servo button {
+  min-height: 44px;
+  border: 1px solid var(--gold-soft);
+  background: var(--panel);
+  color: var(--gold);
+  padding: 0 14px;
+  font: 500 12px var(--mono);
+  cursor: pointer;
+}
+
+.servo button:hover { background: #282014; }
+.servo button:disabled { opacity: .65; cursor: default; }
+.servo :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.servo .servo-launch { background: var(--gold); color: var(--bg); }
+.servo .servo-launch:hover { background: #efd18b; }
+
+.servo-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: min(370px, calc(100vw - 32px));
+  height: min(490px, calc(100dvh - 88px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  background: var(--panel);
+  border: 1px solid var(--gold-soft);
+  box-shadow: 0 12px 44px #000b;
+}
+
+.servo-panel[hidden] { display: none; }
+.servo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.servo-header h2 { margin: 0; color: var(--gold); font: 500 18px var(--mono); }
+.servo-header p { margin: 4px 0 0; font-size: 13px; }
+.servo .servo-close { font-size: 22px; border-color: transparent; }
+.servo-log { overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px; }
+.servo-log p {
+  width: fit-content;
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.servo-log a { color: var(--gold); }
+.servo-log .servo-user { margin-left: auto; background: #282014; }
+.servo-status, .servo-note { margin: 0; padding: 5px 14px; font-size: 12px; color: #beb5a2; }
+.servo-status:empty { padding: 0; }
+.servo-form { display: flex; gap: 8px; padding: 8px 14px 0; }
+.servo-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--white);
+  font: 16px var(--display);
+}

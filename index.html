@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="servo.css">
+  <script type="module" src="servo.js"></script>
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -63,5 +65,25 @@
   </main>
 
   <footer><a class="wordmark" href="#home"><span class="mark" aria-hidden="true"></span><span>INTERSTELLAR<small>ROBOTICS</small></span></a><span>MADE FOR THE LOVE OF EXPLORATION</span><a href="https://astrodude-isr.github.io/starbound/">STARBOUND ↗</a></footer>
+  <div class="servo" id="servo" data-endpoint="https://isr-servo.heetshah0619.workers.dev/chat">
+    <button class="servo-launch" type="button" aria-expanded="false" aria-controls="servo-panel">✧ Ask SERVO</button>
+    <section class="servo-panel" id="servo-panel" aria-labelledby="servo-title" hidden>
+      <div class="servo-header">
+        <div><h2 id="servo-title">SERVO</h2><p>Interstellar Robotics assistant</p></div>
+        <button class="servo-close" type="button" aria-label="Close SERVO">×</button>
+      </div>
+      <div class="servo-log" role="log" aria-label="Conversation" tabindex="0">
+        <p class="servo-reply">Hi, I'm SERVO. Ask me about Interstellar Robotics, space, or technology.<br>
+          <a href="#mission">Our mission</a> · <a href="https://astrodude-isr.github.io/starbound/">Play Starbound ↗</a>
+        </p>
+      </div>
+      <p class="servo-status" role="status"></p>
+      <form class="servo-form">
+        <input aria-label="Message to SERVO" placeholder="Ask SERVO a question…" required maxlength="1000" autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+      <p class="servo-note">Messages are processed by Cloudflare AI for replies. Avoid sharing personal information.</p>
+    </section>
+  </div>
 </body>
 </html>
