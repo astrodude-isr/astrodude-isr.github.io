@@ -23,7 +23,19 @@ function addMessage(speaker, message) {
   const name = document.createElement('strong');
   name.textContent = speaker;
   entry.className = speaker === 'You' ? 'servo-user' : 'servo-reply';
-  entry.append(name, document.createElement('br'), message);
+  if (speaker === 'SERVO') {
+    const author = document.createElement('span');
+    const mascot = document.createElement('img');
+    author.className = 'servo-author';
+    mascot.src = '/servo-mascot.png';
+    mascot.alt = '';
+    mascot.width = 30;
+    mascot.height = 27;
+    author.append(mascot, name);
+    entry.append(author, message);
+  } else {
+    entry.append(name, document.createElement('br'), message);
+  }
   log.append(entry);
   log.scrollTop = log.scrollHeight;
 }

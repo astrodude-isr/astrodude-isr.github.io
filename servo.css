@@ -17,8 +17,11 @@
 .servo button:hover { background: #282014; }
 .servo button:disabled { opacity: .65; cursor: default; }
 .servo :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.servo .servo-launch { background: var(--gold); color: var(--bg); }
-.servo .servo-launch:hover { background: #efd18b; }
+.servo .servo-launch { padding: 1px; border-radius: 12px; }
+.servo .servo-launch img { display: block; }
+.servo .servo-launch:hover { background: #282014; }
+.servo-identity, .servo-author { display: flex; align-items: center; gap: 8px; }
+.servo-author { margin-bottom: 4px; color: var(--gold); }
 
 .servo-panel {
   position: absolute;
