@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISR Space Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e17;--panel:#111826;--line:#25334a;--ink:#edf4ff;--muted:#a5b5cd;--cyan:#79e6fb;--mono:Consolas,monospace}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14223a 0,transparent 50%),var(--bg);color:var(--ink);font:16px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:26px clamp(14px,3vw,44px)}header{display:flex;justify-content:space-between;gap:18px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:13px}.logo{border:1px solid #41647e;background:#152d44;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;color:var(--cyan);font-size:25px}h1{font-size:clamp(19px,3vw,27px);letter-spacing:-.035em;margin:0}.eyebrow,small{font:12px var(--mono);color:var(--muted);letter-spacing:.06em}.badge{color:var(--cyan);border:1px solid #304b63;border-radius:99px;padding:7px 10px;text-align:center}.destinations{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#151f30}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--cyan)}button:disabled,fieldset:disabled{opacity:.58;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.destination{display:flex;text-align:left;align-items:center;gap:12px;padding:12px}.destination[aria-pressed=true]{border-color:#69c6dd;background:#142c41}.planet{width:32px;height:32px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 28%,#8ecbd6,#315e89 48%,#111c35 81%);box-shadow:0 0 12px #7bc4dc37}.moon{background:radial-gradient(circle at 32% 28%,#ddd5c8,#7c7e8f 48%,#171c2c 81%)}.mars{background:radial-gradient(circle at 32% 28%,#ffad79,#a15140 48%,#301e30 81%)}.destination small{display:block;margin-top:4px}.layout{display:grid;grid-template-columns:minmax(275px,335px) minmax(0,1fr);gap:14px;align-items:start}.stack{display:grid;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.pad{padding:16px}h2{font-size:16px;margin:0 0 14px}fieldset{border:0;margin:0;padding:0;min-width:0}label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}select, input[type=text]{width:100%;padding:8px 10px;background:#0d1523;color:var(--ink);border:1px solid var(--line);border-radius:7px}select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9cb9cf 50%),linear-gradient(135deg,#9cb9cf 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:27px}input[type=range]{width:100%;margin:5px 0;accent-color:var(--cyan)}output{float:right;color:var(--cyan);font-family:var(--mono)}.summary{margin:12px 0;font:13px/1.55 var(--mono);color:var(--muted)}.actions{display:flex;gap:8px}.actions button{padding:10px}.primary{flex:1;background:var(--cyan);color:#08202b;font-weight:750;border-color:transparent}.viewport{position:relative;background:#080e1e}canvas{width:100%;height:clamp(310px,46vw,505px);display:block}.hud{position:absolute;inset:16px 16px auto;display:flex;justify-content:space-between;gap:12px;pointer-events:none}.hud span{padding:6px 8px;border:1px solid #51678477;background:#090f1cce;border-radius:6px;color:#ccecff;font:12px var(--mono)}.telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}.metric{padding:14px 12px;background:#101827;min-width:0}.metric b{display:block;font:clamp(14px,2vw,23px) var(--mono);margin-top:7px}.fuelbar{height:3px;background:#28364d;margin-top:7px}.fuelbar i{display:block;height:100%;background:var(--cyan)}.report{min-height:76px;padding:13px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.report strong{display:block;color:var(--ink);margin-bottom:4px}.report[data-kind=fail] strong{color:#ffacaa}.report[data-kind=success] strong{color:#a5f3c3}.caption{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.45}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}th,td{padding:7px 4px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}td button{padding:4px 6px;text-align:left}tr.selected td{color:var(--cyan)}details summary{cursor:pointer;font-size:14px;margin-top:12px}details:not([open]){margin-bottom:2px}footer{margin-top:14px} @media(max-width:760px){.layout{grid-template-columns:1fr}.destination{padding:9px;gap:6px}.planet{width:20px;height:20px}.destination small{font-size:10px}.badge{max-width:115px}.telemetry small{font-size:10px}} @media(max-width:370px){.planet{display:none}}
+.cargo-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}.cargo-head output{color:var(--cyan)}.cargo-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 34px;gap:6px;margin-top:7px}.cargo-row input[type=number]{width:100%;padding:8px 4px 8px 8px;background:#0d1523;color:var(--ink);border:1px solid var(--line);border-radius:7px}.cargo-row button{font-size:19px}.sub-action{padding:6px 9px;margin-top:9px;font-size:14px}.element-panel summary{font-weight:650;margin-top:0}.element-scroll{overflow-x:auto;padding:4px;margin:10px -4px 0}.element-grid{display:grid;grid-template-columns:repeat(18,minmax(36px,1fr));grid-template-rows:repeat(7,39px) 7px repeat(2,39px);gap:3px;min-width:699px}.element-grid button{border-radius:5px;padding:2px;font:14px var(--mono);color:#d9edff}.element-grid button small{font:10px var(--mono);display:block}.element-grid button[aria-pressed=true]{background:#1d4b60;border-color:var(--cyan);color:#fff}.element-grid .series{align-self:center;font:11px var(--mono);color:var(--muted);text-align:center}.element-summary{margin-top:8px;overflow-wrap:anywhere}
+.cargo-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}.cargo-row input:nth-of-type(1){grid-column:1 / -1}.cargo-row button{grid-column:3;grid-row:2}.cargo-row output{grid-column:1 / -1;font-size:12px}.cargo-options{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;margin-bottom:6px}.cargo-options .sub-action{height:37px}.builder-options{padding:0 0 8px}.report{overflow-wrap:anywhere}
+.workbench-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.workbench-toolbar button{padding:7px 10px;font-size:14px}.workbench-toolbar button[aria-pressed=true]{background:#194256;border-color:#6bd4e9}.workbench-toolbar .view-tools{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.model-scene{position:relative;background:radial-gradient(ellipse at 50% 45%,#173450,#090f20 72%)}.model-scene canvas{touch-action:none;cursor:grab}.model-scene canvas:active{cursor:grabbing}.model-help{padding:9px 12px;margin:0;border-top:1px solid var(--line)}.part-row{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:6px 0;font-size:13px}.part-row button{padding:4px 8px}.part-title{margin-top:14px;color:var(--ink);font-weight:650}
+.part-palette{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px}.part-palette button{text-align:left;padding:8px;font-size:13px}.part-palette button[aria-pressed=true],.part-row button[aria-pressed=true]{border-color:var(--cyan);background:#194256}.part-palette small{display:block;margin-top:4px;font-size:11px;letter-spacing:0}.part-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 12px;border-top:1px solid var(--line)}.part-tools button{padding:5px 8px;font-size:13px}.model-scene.is-placing canvas{cursor:crosshair}.model-scene.is-moving canvas{cursor:grabbing}.part-row .part-select{flex:1;text-align:left}.part-row .part-select small{display:block;margin-top:3px;letter-spacing:0}.model-scene{overscroll-behavior:contain}
+.flight-controls{background:#0e1828;border-top:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:minmax(130px,1fr) auto;gap:10px 16px;align-items:center}.flight-controls label{margin:0 0 4px}.flight-actions{display:flex;flex-wrap:wrap;gap:6px}.flight-actions button{padding:8px 10px}.flight-actions .stage{border-color:#c2a06e;color:#ffdfab}.stage-plan{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;align-items:center;font:12px var(--mono);color:var(--muted)}.stage-plan span{border:1px solid var(--line);border-radius:6px;padding:5px 8px}.stage-plan .current-stage{border-color:#76dbeb;color:#b7f5ff}.stage-plan .spent-stage{color:#95a6bd;text-decoration:line-through}.flight-actions small{align-self:center}@media(max-width:620px){.flight-controls{grid-template-columns:1fr}}
+.destinations{grid-template-columns:repeat(4,minmax(0,1fr))}.part-designer{border:1px solid var(--line);border-radius:9px;margin:9px 0;padding:8px 10px}.part-designer summary{margin:0}.part-designer input[type=color]{width:100%;height:33px;border:1px solid var(--line);border-radius:6px;background:#0d1523}.part-palette button{overflow-wrap:anywhere}.flight-actions .capture{background:#1d534e;border-color:#75d9bd;color:#e4fff7}@media(max-width:650px){.destinations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cargo-row .design-cargo{grid-column:1 / -1;grid-row:auto;justify-self:start;padding:5px 8px;font-size:13px}.cargo-row .design-cargo[aria-pressed=true]{border-color:var(--cyan);background:#194256}.cargo-editor{border:1px solid var(--line);border-radius:9px;margin:8px 0;padding:10px}.cargo-editor input[type=color]{width:100%;height:33px;border:1px solid var(--line);border-radius:6px;background:#0d1523}.cargo-editor strong{font-size:14px;overflow-wrap:anywhere}
+.save-area{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:7px}.save-area button{padding:6px 9px;font-size:13px}.save-area small{width:100%;text-align:right}.station-layout{padding:12px;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}.station-layout h2,.station-layout p{grid-column:1/-1;margin:0}.station-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}.station-fields select{font-size:14px}.station-fields button{margin-top:6px;padding:6px}.station-list{display:flex;gap:6px;flex-wrap:wrap;align-content:start}.station-list button{padding:5px 8px;font-size:13px}.station-list button[aria-pressed=true]{background:#194256;border-color:var(--cyan)}.station-inventory{min-width:0}.station-inventory select{font-size:14px}@media(max-width:580px){header{align-items:flex-start}.save-area{max-width:165px}.save-area .badge{display:none}.station-layout{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+</style>
+<main>
+<header><div class="brand"><div class="logo" aria-hidden="true">✦</div><div><div class="eyebrow">ISR FLIGHT LAB</div><h1>Space Simulator</h1></div></div><div class="save-area"><small class="badge">SIMPLIFIED PHYSICS</small><button id="saveGame" type="button">Save game</button><button id="exportSave" type="button">Export save</button><button id="importSave" type="button">Load file</button><input id="saveFile" type="file" accept=".json,application/json" hidden><small id="saveStatus" role="status"></small></div></header>
+<nav class="destinations" aria-label="Mission target">
+<button class="destination" data-target="earth" aria-pressed="true"><i class="planet" aria-hidden="true"></i><span><strong>Earth orbit</strong><small>Orbital insertion</small></span></button>
+<button class="destination" data-target="moon" aria-pressed="false"><i class="planet moon" aria-hidden="true"></i><span><strong>Moon</strong><small>Lunar flyby</small></span></button>
+<button class="destination" data-target="mars" aria-pressed="false"><i class="planet mars" aria-hidden="true"></i><span><strong>Mars</strong><small>Mars flyby</small></span></button>
+<button class="destination" data-target="marsOrbit" aria-pressed="false"><i class="planet mars" aria-hidden="true"></i><span><strong>Mars orbit</strong><small>Orbital capture</small></span></button>
+</nav>
+<div class="layout">
+<div class="stack">
+<section class="card pad"><h2>Rocket builder</h2><fieldset id="builder">
+<label for="frame">Airframe</label><select id="frame"><option value="scout">Scout · Light</option><option value="vector" selected>Vector · Medium</option><option value="atlas">Pioneer · Heavy</option><option value="custom">Custom airframe</option></select>
+<div id="frameOptions" class="builder-options" hidden>
+<label for="frameSize">Airframe size <output id="frameSizeOut"></output></label><input type="range" id="frameSize" min="60" max="160" value="100" step="5">
+<label for="reinforcement">Reinforcement <output id="reinforcementOut"></output></label><input type="range" id="reinforcement" min="0" max="100" value="25" step="5">
+</div>
+<label for="engine">Engine</label><select id="engine"><option value="spark">Spark · Economy</option><option value="nova" selected>Nova · Balanced</option><option value="titan">Titan · High thrust</option><option value="custom">Custom engine</option></select>
+<div id="engineOptions" class="builder-options" hidden>
+<label for="enginePower">Engine power <output id="enginePowerOut"></output></label><input type="range" id="enginePower" min="55" max="165" value="100" step="5">
+<label for="engineTune">Endurance tuning <output id="engineTuneOut"></output></label><input type="range" id="engineTune" min="75" max="140" value="100" step="5">
+</div>
+<label for="tank">Tank</label><select id="tank"><option value="matched">Airframe tank</option><option value="custom">Custom tank</option></select>
+<div id="tankOptions" class="builder-options" hidden><label for="tankCapacity">Fuel capacity <output id="tankCapacityOut"></output></label><input type="range" id="tankCapacity" min="10" max="110" value="50"></div>
+<label for="servo">Guidance servo</label><select id="servo"><option value="auto">Auto-fit servo</option><option value="none">No servo</option><option value="micro">Micro servo · 18 t rating</option><option value="standard">Standard servo · 70 t rating</option><option value="heavy">Heavy servo · 135 t rating</option></select>
+<p id="servoHint" class="caption"></p>
+<label for="fuel">Virtual fuel</label><select id="fuel"></select>
+<label for="load">Fuel tank fill <output id="fillOut"></output></label><input type="range" id="load" min="10" max="100" value="85">
+<div class="part-title">Attachable parts</div>
+<div class="part-palette" id="partPalette" role="group" aria-label="Part palette"></div>
+<div class="cargo-options" id="radiatorMount" hidden><div><label for="radiatorHost">Radiator mount</label><select id="radiatorHost"></select></div><button id="mountRadiator" class="sub-action" type="button">Mount panel</button></div>
+<details class="part-designer"><summary>Design a custom part</summary>
+<label for="designName">Part name</label><input id="designName" type="text" maxlength="28" placeholder="My custom part">
+<label for="designRole">Function</label><select id="designRole"><option value="bay">Payload bay</option><option value="booster">Side booster</option><option value="extension">Tank extension</option><option value="fin">Stabilizer</option><option value="radiator">Radiator</option><option value="shell">Decorative module</option></select>
+<label for="designShape">Shape</label><select id="designShape"><option value="cylinder">Cylinder</option><option value="box">Box</option><option value="cone">Tapered cone</option><option value="wing">Wing</option></select>
+<label for="designHeight">Height <output id="designHeightOut">100%</output></label><input type="range" id="designHeight" min="55" max="165" value="100" step="5">
+<label for="designWidth">Width <output id="designWidthOut">100%</output></label><input type="range" id="designWidth" min="55" max="145" value="100" step="5">
+<label for="designColor">Paint</label><input type="color" id="designColor" value="#cc9af2">
+<p id="designStats" class="caption"></p><button id="createPart" class="sub-action" type="button">Create &amp; place</button>
+</details>
+<div id="partList" aria-label="Attached parts"></div>
+<div class="cargo-head"><span>Payload manifest</span><output id="payloadOut"></output></div>
+<div id="cargo"></div><div class="cargo-options">
+<div><label for="cargoType">Cargo type</label><select id="cargoType"><option value="custom">Custom item</option><option value="satellite">Satellite</option><option value="rover">Rover</option><option value="science">Science module</option><option value="supplies">Supply crate</option></select></div>
+<button class="sub-action" id="addCargo" type="button">Add cargo</button></div>
+<div class="cargo-editor" id="cargoEditor" hidden><strong id="cargoEditorTitle"></strong>
+<label for="cargoShape">Shape</label><select id="cargoShape"><option value="box">Crate</option><option value="cylinder">Canister</option><option value="capsule">Capsule</option><option value="satellite">Satellite</option></select>
+<label for="cargoHeight">Height <output id="cargoHeightOut"></output></label><input type="range" id="cargoHeight" min="50" max="175" value="100" step="5">
+<label for="cargoWidth">Width <output id="cargoWidthOut"></output></label><input type="range" id="cargoWidth" min="50" max="175" value="100" step="5">
+<label for="cargoColor">Paint</label><input type="color" id="cargoColor" value="#b598f5">
+<button class="sub-action" id="inspectCargo" type="button">Show payload in 3D</button>
+<button class="sub-action" id="finishCargo" type="button">Done</button>
+</div>
+</fieldset><div class="summary" id="estimate"></div><div class="actions"><button id="launch" class="primary">Ignite &amp; launch</button><button id="reset">Reset flight</button></div></section>
+<section class="card pad"><h2>Virtual fuel lab</h2><table aria-label="Fictional fuel comparison"><thead><tr><th>Fuel</th><th>Power</th><th>Endurance</th><th>Heat</th></tr></thead><tbody id="fuelRows"></tbody></table>
+<details><summary>Customize fictional fuel</summary><fieldset id="lab"><label for="blendName">Blend name</label><input type="text" maxlength="22" id="blendName" value="Lab blend">
+<label for="power">Power <output id="powerOut"></output></label><input type="range" id="power" min="60" max="155" value="105">
+<label for="endurance">Endurance <output id="enduranceOut"></output></label><input type="range" id="endurance" min="65" max="165" value="115">
+<label for="heat">Heat <output id="heatOut"></output></label><input type="range" id="heat" min="50" max="185" value="100"></fieldset></details>
+<p class="caption">Fictional game ratings. Higher endurance slows fuel use. Higher heat raises the risk of engine failure.</p></section>
+</div>
+<div class="stack"><section class="card" aria-label="Rocket workbench and flight display">
+<div class="workbench-toolbar" role="group" aria-label="Display mode"><button id="showModel" aria-pressed="true">3D workbench</button><button id="showFlight" aria-pressed="false">Flight view</button><button id="showStation" aria-pressed="false">Orbital station</button>
+<div class="view-tools" id="viewTools"><button id="explode" aria-pressed="false">Explode view</button><button id="payloadView" aria-pressed="false">Payload view</button><button id="orbitLeft" aria-label="Rotate left">↶</button><button id="orbitRight" aria-label="Rotate right">↷</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
+<div id="stationControl" class="station-layout" hidden>
+<h2>Orbital assembly</h2><p class="caption">Launch station modules to Earth orbit or Mars orbit. Delivered parts go into that orbit’s inventory.</p>
+<div><label for="stationOrbit">Station location</label><select id="stationOrbit"><option value="earth">Earth orbit</option><option value="marsOrbit">Mars orbit</option></select>
+<label for="stationInventory">Delivered parts</label><select id="stationInventory"></select></div>
+<div><label for="stationPort">Assembly port</label><select id="stationPort"></select><div class="station-fields"><button id="installStationPart" type="button">Install part</button><button id="removeStationPart" type="button">Return selected part</button></div></div>
+<div id="stationParts" class="station-list" role="group" aria-label="Installed station parts"></div><p class="caption" id="stationStatus" role="status"></p>
+</div>
+<div id="modelPane"><div class="model-scene" id="modelScene"><canvas id="model" tabindex="0" aria-label="Interactive 3D assembly. Drag the background or use arrow keys to rotate."></canvas></div><p class="caption model-help" id="modelHint" role="status">Pick a part, then click a glowing mount. Drag an attached part to move it, or drag the background to orbit.</p>
+<div class="part-tools" id="partTools" hidden role="group" aria-label="Placement controls"><button id="autoPlace" type="button">Snap to next open mount</button><button id="moveUp" type="button">Move up</button><button id="moveDown" type="button">Move down</button><button id="moveAround" type="button">Move around</button><button id="cancelPlacement" type="button">Cancel</button></div></div>
+<div id="flightPane" hidden><div class="viewport"><canvas id="view" tabindex="0" aria-label="Animated flight view. While focused, press Space to separate boosters or up and down to adjust throttle."></canvas><div class="hud"><span id="phase">ON THE PAD</span><span id="time">T+ 00:00</span></div></div>
+<div class="telemetry"><div class="metric"><small>ALTITUDE</small><b id="alt">0.0 km</b></div><div class="metric"><small>SPEED</small><b id="speed">0.00 km/s</b></div><div class="metric"><small>FUEL</small><b id="remaining">100%</b><div class="fuelbar" role="presentation"><i id="bar"></i></div></div><div class="metric"><small>HEAT</small><b id="temp">0%</b></div></div>
+<div class="flight-controls" aria-label="Flight controls">
+<div><label for="throttle">Throttle <output id="throttleOut">100%</output></label><input type="range" id="throttle" min="0" max="100" step="5" value="100" disabled></div>
+<div class="flight-actions"><button class="stage" id="stage" type="button" disabled>Separate boosters</button><button class="capture" id="capture" type="button" hidden disabled>Enter Mars orbit</button><button id="abort" type="button" disabled>Abort</button></div>
+<div class="stage-plan"><span id="boosterStage" hidden></span><span id="coreStage">Core engine</span><small id="stageMessage" role="status"></small><small>Flight view shortcuts · ↑ ↓ throttle · Space stage</small></div>
+<p id="captureStatus" class="caption" hidden></p>
+</div>
+</div><div class="report" id="report" role="status"></div></section>
+<section class="card pad element-panel"><details open><summary>Periodic table · fictional fuel tags</summary>
+<p class="caption">Choose any elements to tag your Lab blend. Set its game performance in the fuel lab. The tags set neither chemistry nor flight stats.</p>
+<fieldset id="elements"><div class="element-scroll"><div id="elementGrid" class="element-grid" role="group" aria-label="Periodic table"></div></div>
+<button type="button" class="sub-action" id="clearElements" disabled>Clear elements</button></fieldset><div class="caption element-summary" id="elementSelection" role="status">No elements selected.</div>
+</details></section></div>
+</div>
+<footer class="caption">Simplified physics · Arcade-scale ascent, gravity and drag. Orbit and flyby targets use game milestones. Flight distances and timing are compressed.</footer>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const controls = Object.fromEntries([...document.querySelectorAll("input,select")].map(el=>[el.id,el]));
+const frames = {scout:{dry:8,tank:26,cap:7,width:.8},vector:{dry:13,tank:50,cap:15,width:1},atlas:{dry:21,tank:90,cap:25,width:1.26}};
+const engines = {spark:{mass:2,thrust:.47,burn:.48},nova:{mass:4,thrust:.92,burn:.89},titan:{mass:7,thrust:1.6,burn:1.42}};
+const servos = {auto:{mass:0,rating:Infinity},none:{mass:0,rating:0},micro:{mass:.25,rating:18},standard:{mass:.65,rating:70},heavy:{mass:1.5,rating:135}};
+const cargoTemplates = {custom:["",1],satellite:["Satellite",1.5],rover:["Rover",2.5],science:["Science module",4],supplies:["Supply crate",.5]};
+const cargoLooks={custom:["box","#b598f5"],satellite:["satellite","#90bee8"],rover:["box","#d7a268"],science:["cylinder","#9dd9ce"],supplies:["box","#bbaa84"]};
+const cargoDesigns=new WeakMap();
+let editingCargo=null,cargoSerial=0;
+const partCatalog={
+  booster:{name:"Side booster",detail:"+ thrust · + fuel use",mass:2.5,thrust:.28,burn:.27},
+  extension:{name:"Tank extension",detail:"+12 t fuel capacity",mass:1.8,tank:12},
+  bay:{name:"Payload bay",detail:"+5 t payload limit",mass:1.5,capacity:5},
+  fin:{name:"Stabilizer fins",detail:"+12 t servo rating",mass:.6,guidance:12},
+  radiator:{name:"Radiator",detail:"Reduces engine heat",mass:.85,cooling:1.75},
+  habitat:{name:"Habitat module",detail:"+3 t payload limit",mass:2.8,capacity:3},
+  docking:{name:"Docking adapter",detail:"Station module · 0.6 t",mass:.6},
+  solar:{name:"Solar array",detail:"Station module · 0.8 t",mass:.8},
+  truss:{name:"Station truss",detail:"Station module · 1.2 t",mass:1.2}
+};
+const attachedParts=[];
+const stationKeys=new Set(["habitat","docking","solar","truss","radiator"]);
+const stationDirections=[[1,0,0,"right"],[-1,0,0,"left"],[0,1,0,"above"],[0,-1,0,"below"],[0,0,1,"front"],[0,0,-1,"back"]];
+const stations={earth:{inventory:[],modules:[]},marsOrbit:{inventory:[],modules:[]}};
+let stationOrbit="earth",stationSelection=null;
+const coreMounts={airframe:"Airframe",engine:"Main engine",tank:"Main tank",fairing:"Nose fairing",servo:"Guidance servo",payload:"Payload bay"};
+let customPartNumber=0,partSerial=0;
+const mountLevels=[-1.22,-.14,.88], mountSides=8, mountsPerRocket=mountLevels.length*mountSides;
+let pendingPart=null, selectedPart=null, hoveredMount=null;
+const fuels = {blue:{name:"Azure",p:100,e:100,h:75,color:"#83e9ff"},ion:{name:"Ghost",p:79,e:151,h:55,color:"#afa5ff"},red:{name:"Ember",p:137,e:82,h:155,color:"#ffac76"},custom:{name:"Lab blend",p:105,e:115,h:100,color:"#7dffba"}};
+const targets = {earth:{name:"Earth orbit",goal:8,speed:.50,color:"#5ae0ff"},moon:{name:"Moon flyby",goal:22,speed:.90,color:"#d6d8e8"},mars:{name:"Mars flyby",goal:38,speed:1.18,color:"#ed8769"},marsOrbit:{name:"Mars orbit",goal:45,speed:1.25,color:"#ed8769",capture:{maxAltitude:72,maxSpeed:2.25,cost:1}}};
+const periodicRows = [
+  "1:H 18:He",
+  "1:Li 2:Be 13:B 14:C 15:N 16:O 17:F 18:Ne",
+  "1:Na 2:Mg 13:Al 14:Si 15:P 16:S 17:Cl 18:Ar",
+  "1:K 2:Ca 3:Sc 4:Ti 5:V 6:Cr 7:Mn 8:Fe 9:Co 10:Ni 11:Cu 12:Zn 13:Ga 14:Ge 15:As 16:Se 17:Br 18:Kr",
+  "1:Rb 2:Sr 3:Y 4:Zr 5:Nb 6:Mo 7:Tc 8:Ru 9:Rh 10:Pd 11:Ag 12:Cd 13:In 14:Sn 15:Sb 16:Te 17:I 18:Xe",
+  "1:Cs 2:Ba 3:57–71 4:Hf 5:Ta 6:W 7:Re 8:Os 9:Ir 10:Pt 11:Au 12:Hg 13:Tl 14:Pb 15:Bi 16:Po 17:At 18:Rn",
+  "1:Fr 2:Ra 3:89–103 4:Rf 5:Db 6:Sg 7:Bh 8:Hs 9:Mt 10:Ds 11:Rg 12:Cn 13:Nh 14:Fl 15:Mc 16:Lv 17:Ts 18:Og",
+  "",
+  "3:La 4:Ce 5:Pr 6:Nd 7:Pm 8:Sm 9:Eu 10:Gd 11:Tb 12:Dy 13:Ho 14:Er 15:Tm 16:Yb 17:Lu",
+  "3:Ac 4:Th 5:Pa 6:U 7:Np 8:Pu 9:Am 10:Cm 11:Bk 12:Cf 13:Es 14:Fm 15:Md 16:No 17:Lr"
+];
+const atomicSymbols = "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+const selectedElements = new Set();
+const targetButtons = [...document.querySelectorAll("[data-target]")];
+let target = "earth", state, running = false, previous = null, accumulator = 0;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const escapeText = text => text.replace(/[&<>]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]));
+function configuration(){
+  const size=+controls.frameSize.value/100, reinforcement=+controls.reinforcement.value/100;
+  const frame={...(frames[controls.frame.value]??{dry:4+7*size+8*reinforcement,tank:Math.round(50*size),cap:Math.round(12*size+12*reinforcement),width:size})};
+  const power=+controls.enginePower.value/100, tuning=+controls.engineTune.value/100;
+  const engine={...(engines[controls.engine.value]??{mass:1+power+2*tuning,thrust:.92*power,burn:.89*power/tuning})};
+  const fuel={...fuels[controls.fuel.value]},servo={...servos[controls.servo.value]};
+  const tank=controls.tank.value==="custom"?+controls.tankCapacity.value:frame.tank;
+  const tankMass=Math.max(0,tank-frame.tank)*.09;
+  const cargo = [...byId("cargo").children].map(row=>({
+    name:row.querySelector('input[type="text"]').value.trim() || "Unnamed cargo",
+    mass:cargoLineMass(row),
+    quantity:cargoQuantity(row),
+    design:{...cargoDesigns.get(row)}
+  })).filter(item=>item.quantity>0);
+  const parts=attachedParts.map(part=>({...part}));
+  let assemblyMass=0, capacity=tank,cooling=0;
+  for(const mounted of parts){
+    const part=partCatalog[mounted.key];
+    assemblyMass+=part.mass;capacity+=part.tank??0;frame.cap+=part.capacity??0;
+    cooling+=part.cooling??0;
+    engine.thrust+=part.thrust??0;engine.burn+=part.burn??0;
+    if(servo.rating)servo.rating+=part.guidance??0;
+  }
+  const payload=cargo.reduce((total,item)=>total+item.mass,0), initialFuel=capacity*controls.load.value/100;
+  const dry=frame.dry+engine.mass+servo.mass+tankMass+assemblyMass+payload;
+  return {frame,engine,fuel,cargo,payload,parts,tank,initialFuel,dry,servo,cooling,servoType:controls.servo.value,guidanceLoad:dry+initialFuel,mission:targets[target]};
+}
+function fresh(config){
+  const boosterParts=(config.parts??[]).map(part=>partCatalog[part.key]).filter(part=>part.thrust);
+  return {config,t:0,alt:0,speed:0,fuel:config.initialFuel,heat:0,result:null,throttle:1,separatedAt:null,boosters:boosterParts.length,boosterParts};
+}
+function captureReady(s){
+  const mission=s.config.mission,window=mission.capture;
+  return !!window&&s.alt>=mission.goal&&s.alt<=window.maxAltitude&&s.speed>=mission.speed&&s.speed<=window.maxSpeed&&s.fuel>=window.cost;
+}
+function completeMission(s){
+  const manifest=s.config.cargo?.map(item=>item.quantity+" × "+item.name+" ("+item.mass.toFixed(1)+" t)").join(", ");
+  s.result=[s.config.mission.name+" achieved","Delivered "+s.config.payload.toFixed(1)+" t"+(manifest?" · "+manifest:" of payload")+".",true];
+}
+function deliverStationParts(s){
+  const orbit=s.config.mission===targets.earth?"earth":s.config.mission===targets.marsOrbit?"marsOrbit":null;
+  if(!s.result?.[2]||!orbit||s.stationDeliveryRecorded)return;
+  s.stationDeliveryRecorded=true;
+  const delivered=s.config.parts.filter(part=>stationKeys.has(part.key)&&!(s.separatedAt!==null&&hostChain(part.host,s.config.parts).some(parent=>partCatalog[parent.key].thrust)));
+  stations[orbit].inventory.push(...delivered.map(part=>part.key));
+  if(delivered.length){
+    stationOrbit=orbit;stationSelection=null;
+    byId("stationOrbit").value=orbit;
+    s.result[1]+=" "+delivered.length+" station "+(delivered.length===1?"part is":"parts are")+" now in orbital inventory.";
+    renderStation();
+  }
+}
+function advance(s,dt){
+  const {engine,fuel,frame,dry,mission,payload}=s.config;
+  const thrust=engine.thrust*fuel.p/100, onPad=s.t===0;
+  s.t+=dt;
+  if(onPad&&payload>frame.cap){s.result=["Payload overload","The payload exceeds the airframe limit. Reduce mass or choose a larger frame."];return;}
+  if(onPad&&thrust*s.throttle/(dry+s.config.initialFuel)<=.01){s.result=["Failed to lift off","Thrust could not overcome launch weight. Try a stronger engine or a lighter stack."];return;}
+  const burn=Math.min(s.fuel,engine.burn*100/fuel.e*dt*s.throttle);
+  const throttle=burn/(engine.burn*100/fuel.e*dt);
+  const air=Math.exp(-s.alt/9);
+  const gravity=.01/(1+s.alt/210)**2;
+  const acceleration=thrust*throttle/(dry+s.fuel)-gravity-.010*air*s.speed*Math.abs(s.speed);
+  s.fuel=Math.max(0,s.fuel-burn);
+  s.heat=clamp(s.heat+dt*(throttle*(fuel.h/100)**2*(1.65+2.6*air)*Math.sqrt(engine.thrust)-1.9-(s.config.cooling??0)),0,100);
+  s.speed+=acceleration*dt;
+  s.alt=Math.max(0,s.alt+s.speed*dt);
+  if(s.t>=1.3&&s.config.servo&&s.config.guidanceLoad>s.config.servo.rating)s.result=["Loss of steering","Fit a guidance servo rated for the rocket’s liftoff mass or reduce the load."];
+  else if(s.heat>=100)s.result=["Engine overheated","A cooler fuel blend can keep the engine running through ascent."];
+  else if(mission.capture&&s.alt>mission.capture.maxAltitude)s.result=["Missed Mars orbit","The rocket left the capture window before circularizing."];
+  else if(!mission.capture&&s.alt>=mission.goal&&s.speed>=mission.speed)completeMission(s);
+  else if(s.fuel<=1e-8)s.result=["Fuel depleted","The rocket ran out of fuel before meeting both mission milestones."];
+  else if(s.alt===0&&s.speed<0)s.result=["Vehicle lost","The rocket fell back to the pad."];
+}
+function report(title,message,kind=""){const el=byId("report");el.dataset.kind=kind;el.replaceChildren(Object.assign(document.createElement("strong"),{textContent:title}),document.createTextNode(message));}
+function show(){
+  const s=state; const fraction=s.fuel/s.config.initialFuel;
+  byId("alt").textContent=s.alt.toFixed(1)+" km";byId("speed").textContent=Math.abs(s.speed).toFixed(2)+" km/s";
+  byId("remaining").textContent=Math.round(100*fraction)+"%";byId("bar").style.width=100*fraction+"%";byId("temp").textContent=Math.round(s.heat)+"%";
+  byId("time").textContent="T+ "+String(Math.floor(s.t/60)).padStart(2,"0")+":"+String(Math.floor(s.t%60)).padStart(2,"0");
+  byId("phase").textContent=s.result?(s.result[2]?"MISSION COMPLETE":s.result[0]==="Flight aborted"?"FLIGHT ABORTED":"MISSION FAILED"):running?(s.throttle===0?"COASTING":s.alt<12?"POWERED ASCENT":target==="earth"?"ORBITAL ASCENT":"TRANSFER BURN"):"ON THE PAD";
+  byId("throttleOut").textContent=Math.round(s.throttle*100)+"%";
+  byId("stage").disabled=!running||!s.boosters||s.separatedAt!==null||s.alt<.05;
+  const mission=s.config.mission,window=mission.capture,captureButton=byId("capture"),status=byId("captureStatus");
+  captureButton.hidden=status.hidden=!window;
+  if(window){
+    const ready=running&&captureReady(s);
+    captureButton.disabled=!ready;
+    const message=ready?"Capture available · select Enter Mars orbit.":"Capture window · "+mission.goal+"–"+window.maxAltitude+" km · "+mission.speed.toFixed(2)+"–"+window.maxSpeed.toFixed(2)+" km/s · "+window.cost+" t fuel";
+    if(status.textContent!==message)status.textContent=message;
+  }
+}
+function showStages(){
+  const booster=byId("boosterStage"),core=byId("coreStage");
+  const separated=state.separatedAt!==null;
+  booster.hidden=!state.boosters;
+  booster.textContent=state.boosters+" × Side booster"+(state.boosters===1?"":"s");
+  booster.className=separated?"spent-stage":state.boosters?"current-stage":"";
+  core.className=!state.boosters||separated?"current-stage":"";
+  byId("stageMessage").textContent=separated?"Boosters released":state.boosters?"Shared fuel tank · separate after liftoff":"Single-stage build";
+}
+function separateBoosters(s){
+  if(!s.boosters||s.separatedAt!==null||s.alt<.05||s.result)return false;
+  const pack=s.boosterParts.reduce((sum,part)=>({mass:sum.mass+part.mass,thrust:sum.thrust+part.thrust,burn:sum.burn+part.burn}),{mass:0,thrust:0,burn:0});
+  let coolingLost=0;
+  const {parts=[]}=s.config;
+  for(const mounted of parts){
+    const radiator=partCatalog[mounted.key];
+    if(radiator.cooling&&hostChain(mounted.host,parts).some(parent=>partCatalog[parent.key].thrust)){
+      pack.mass+=radiator.mass;coolingLost+=radiator.cooling;
+    }
+  }
+  s.config={...s.config,dry:s.config.dry-pack.mass,guidanceLoad:s.config.guidanceLoad-pack.mass,cooling:(s.config.cooling??0)-coolingLost,
+    engine:{...s.config.engine,thrust:s.config.engine.thrust-pack.thrust,burn:s.config.engine.burn-pack.burn}};
+  s.separatedAt=s.t;
+  return true;
+}
+function updateFuelList(){
+  const selected=controls.fuel.value || "blue";
+  controls.fuel.innerHTML=Object.entries(fuels).map(([key,fuel])=>'<option value="'+key+'">'+escapeText(fuel.name)+'</option>').join("");
+  controls.fuel.value=selected;
+  byId("fuelRows").innerHTML=Object.entries(fuels).map(([key,fuel])=>'<tr class="'+(key===selected?"selected":"")+'"><td><button data-fuel="'+key+'" aria-pressed="'+(key===selected)+'" '+(running?"disabled":"")+'>'+escapeText(fuel.name)+'</button></td><td>'+fuel.p+'</td><td>'+fuel.e+'</td><td>'+fuel.h+'</td></tr>').join("");
+}
+function cargoQuantity(row){
+  return Math.floor(clamp(row.querySelector("[data-quantity]").valueAsNumber||0,0,30));
+}
+function cargoLineMass(row){
+  return cargoQuantity(row)*clamp(row.querySelector("[data-unit-mass]").valueAsNumber||0,0,100);
+}
+function addCargo(name="", mass=1, type="custom"){
+  const row=document.createElement("div");
+  row.className="cargo-row";
+  row.innerHTML='<input type="text" aria-label="Cargo name" maxlength="32" placeholder="Cargo name"><input type="number" aria-label="Cargo quantity" title="Quantity" placeholder="Qty" min="0" max="30" step="1" data-quantity><input type="number" aria-label="Mass per item in tonnes" title="Mass per item in tonnes" placeholder="t per item" min="0" max="100" step="0.1" data-unit-mass><button type="button" aria-label="Remove cargo" title="Remove cargo">×</button><output></output>';
+  const [nameInput,quantityInput,massInput]=row.querySelectorAll("input");
+  nameInput.value=name;quantityInput.value=1;massInput.value=mass;
+  const [shape,color]=cargoLooks[type];
+  cargoDesigns.set(row,{id:++cargoSerial,shape,color,height:100,width:100});
+  const designButton=document.createElement("button");
+  designButton.type="button";designButton.className="design-cargo";designButton.textContent="Design in 3D";
+  designButton.setAttribute("aria-pressed","false");
+  designButton.addEventListener("click",()=>editCargo(row));
+  quantityInput.addEventListener("change",()=>{quantityInput.value=cargoQuantity(row);refresh();});
+  massInput.addEventListener("change",()=>{massInput.value=clamp(massInput.valueAsNumber||0,0,100);refresh();});
+  row.addEventListener("input",refresh);
+  row.querySelector("button").addEventListener("click",()=>{
+    if(editingCargo===row)editCargo(null);
+    removeMountedChildren("cargo:"+cargoDesigns.get(row).id);
+    row.remove();renderParts();refresh();byId("addCargo").focus();
+  });
+  row.append(designButton);
+  byId("cargo").append(row);
+  return nameInput;
+}
+const cargoDesignFields={cargoShape:"shape",cargoHeight:"height",cargoWidth:"width",cargoColor:"color"};
+function editCargo(row){
+  editingCargo=row;byId("cargoEditor").hidden=!row;
+  for(const item of byId("cargo").children){
+    item.querySelectorAll("button")[1].setAttribute("aria-pressed",String(item===row));
+  }
+  if(!row)return;
+  const design=cargoDesigns.get(row);
+  for(const [id,key] of Object.entries(cargoDesignFields))byId(id).value=design[key];
+  updateCargoEditor();
+  if(payloadOnly)modelDirty=true;
+}
+function updateCargoEditor(){
+  if(!editingCargo)return;
+  const name=editingCargo.querySelector('input[type="text"]').value.trim()||"Unnamed cargo";
+  byId("cargoEditorTitle").textContent="Design · "+name;
+  byId("cargoHeightOut").textContent=byId("cargoHeight").value+"%";
+  byId("cargoWidthOut").textContent=byId("cargoWidth").value+"%";
+}
+for(const [id,key] of Object.entries(cargoDesignFields))byId(id).addEventListener("input",()=>{
+  if(!editingCargo||running)return;
+  cargoDesigns.get(editingCargo)[key]=byId(id).value;
+  refresh();
+});
+byId("inspectCargo").addEventListener("click",()=>{setPayloadView(true);revealModel();});
+byId("finishCargo").addEventListener("click",()=>{editCargo(null);modelDirty=true;byId("addCargo").focus();});
+function updateElementSelection(){
+  const tags=atomicSymbols.filter(symbol=>selectedElements.has(symbol));
+  byId("elementSelection").textContent=tags.length?"Selected tags · "+tags.join(", "):"No elements selected.";
+  byId("clearElements").disabled=!tags.length;
+  for(const button of byId("elementGrid").querySelectorAll("button"))button.setAttribute("aria-pressed",String(selectedElements.has(button.dataset.symbol)));
+}
+function createPeriodicTable(){
+  const grid=byId("elementGrid");
+  periodicRows.forEach((row,index)=>{
+    if(!row)return;
+    for(const entry of row.split(" ")){
+      const [column,symbol]=entry.split(":");
+      const number=atomicSymbols.indexOf(symbol)+1;
+      const cell=document.createElement(number?"button":"span");
+      cell.style.gridArea=(index+1)+" / "+column;
+      if(number){
+        cell.type="button";cell.dataset.symbol=symbol;
+        cell.setAttribute("aria-label",symbol+", atomic number "+number);
+        cell.setAttribute("aria-pressed","false");
+        cell.innerHTML="<small>"+number+"</small>"+symbol;
+      }else{
+        cell.className="series";cell.textContent=symbol;
+      }
+      grid.append(cell);
+    }
+  });
+  grid.addEventListener("click",event=>{
+    const choice=event.target.closest("button[data-symbol]");
+    if(!choice||running)return;
+    const symbol=choice.dataset.symbol;
+    if(selectedElements.has(symbol))selectedElements.delete(symbol);
+    else selectedElements.add(symbol);
+    controls.fuel.value="custom";
+    updateElementSelection();
+    refresh();
+  });
+}
+function refresh(){
+  if(running)return;
+  fuels.custom.name=controls.blendName.value.trim()||"Lab blend";
+  for(const [id,key] of [["power","p"],["endurance","e"],["heat","h"]]){
+    fuels.custom[key]=+controls[id].value;byId(id+"Out").textContent=controls[id].value;
+  }
+  updateFuelList();
+  const c=configuration();
+  updateCargoEditor();
+  for(const key of ["frame","engine","tank"])byId(key+"Options").hidden=controls[key].value!=="custom";
+  for(const key of ["frameSize","reinforcement","enginePower","engineTune","tankCapacity"]){
+    byId(key+"Out").textContent=controls[key].value+(key==="tankCapacity"?" t":"%");
+  }
+  for(const row of byId("cargo").children){
+    row.querySelector("output").textContent=cargoQuantity(row)+" × "+(clamp(row.querySelector("[data-unit-mass]").valueAsNumber||0,0,100)).toFixed(1)+" t = "+cargoLineMass(row).toFixed(1)+" t";
+  }
+  byId("servoHint").textContent=controls.servo.value==="auto"?"Auto-fit sizes guidance to your build.":c.guidanceLoad>c.servo.rating?"Insufficient steering authority at liftoff.":"Servo rated for this liftoff mass.";
+  byId("fillOut").textContent=controls.load.value+"%";
+  byId("payloadOut").textContent=c.payload.toFixed(1)+" t";
+  const ratio=c.engine.thrust*c.fuel.p/(c.dry+c.initialFuel);
+  byId("estimate").textContent=(c.dry+c.initialFuel).toFixed(1)+" t wet mass · "+ratio.toFixed(2)+"× liftoff thrust/weight · "+Number(c.frame.cap.toFixed(1))+" t payload limit";
+  if(c.cooling)byId("estimate").textContent+=" · "+c.cooling.toFixed(1)+" radiator cooling";
+  updateRadiatorMounts();
+  state=fresh(c);
+  byId("throttle").value=100;
+  modelDirty=true;
+  show();
+  showStages();
+  report("Ready for launch",c.mission.capture?"Reach the Mars capture window, then select Enter Mars orbit. Reserve at least "+c.mission.capture.cost+" t of fuel.":c.mission.name+" requires "+c.mission.goal+" km altitude and "+c.mission.speed.toFixed(2)+" km/s speed.");
+}
+function lock(value){
+  byId("builder").disabled=value;byId("lab").disabled=value;byId("elements").disabled=value;byId("launch").disabled=value;
+  for(const button of [...targetButtons,...document.querySelectorAll("[data-fuel]")])button.disabled=value;
+  for(const button of byId("partTools").querySelectorAll("button"))button.disabled=value;
+  byId("throttle").disabled=!value;byId("abort").disabled=!value;
+  renderStation();
+}
+function mountFree(slot,except=null){return !attachedParts.some(part=>part!==except&&part.slot===slot);}
+function hostChain(host,parts=attachedParts){
+  const chain=[];
+  while(host?.startsWith("part:")){
+    const parent=parts.find(part=>"part:"+part.id===host);
+    if(!parent||chain.includes(parent))break;
+    chain.push(parent);host=parent.host;
+  }
+  return chain;
+}
+function removeMountedChildren(host){
+  for(const child of attachedParts.filter(part=>part.host===host)){
+    removeMountedChildren("part:"+child.id);
+    if(selectedPart===child)cancelPlacement();
+    attachedParts.splice(attachedParts.indexOf(child),1);
+  }
+}
+function radiatorHosts(){
+  const options=Object.entries(coreMounts);
+  for(const row of byId("cargo").children){
+    const name=row.querySelector('input[type="text"]').value.trim()||"Unnamed cargo";
+    options.push(["cargo:"+cargoDesigns.get(row).id,"Cargo · "+name]);
+  }
+  for(const mounted of attachedParts){
+    const host="part:"+mounted.id;
+    if(mounted===selectedPart||hostChain(host).includes(selectedPart))continue;
+    options.push([host,partCatalog[mounted.key].name+" · Module "+mounted.id]);
+  }
+  return options.filter(([host])=>!attachedParts.some(part=>part!==selectedPart&&part.host===host));
+}
+function updateRadiatorMounts(){
+  const key=pendingPart??selectedPart?.key;
+  const radiating=Boolean(partCatalog[key]?.cooling);
+  const wrapper=byId("radiatorMount"),select=byId("radiatorHost");
+  wrapper.hidden=!radiating;
+  if(!radiating)return;
+  const previous=selectedPart?.host??select.value,options=radiatorHosts();
+  select.replaceChildren();
+  for(const [value,label] of options){
+    const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);
+  }
+  if(options.length)select.value=options.some(([value])=>value===previous)?previous:options[0][0];
+  byId("mountRadiator").disabled=!options.length;
+}
+byId("mountRadiator").addEventListener("click",()=>{
+  const host=byId("radiatorHost").value,key=pendingPart??selectedPart?.key;
+  if(running||!partCatalog[key]?.cooling||!radiatorHosts().some(([value])=>value===host))return;
+  const part=selectedPart??{key,id:++partSerial};
+  if(!selectedPart){
+    if(attachedParts.length>=8)return;
+    attachedParts.push(part);
+  }
+  part.host=host;part.slot=null;selectedPart=part;pendingPart=null;hoveredMount=null;renderParts();refresh();
+  buildHint(partCatalog[key].name+" mounted on "+mountedLabel(part)+".");
+});
+function mountedLabel(part){
+  if(part.host){
+    if(part.host.startsWith("cargo:")){
+      const row=[...byId("cargo").children].find(item=>"cargo:"+cargoDesigns.get(item).id===part.host);
+      return row?.querySelector('input[type="text"]').value.trim()||"Cargo";
+    }
+    const parent=attachedParts.find(item=>"part:"+item.id===part.host);
+    return coreMounts[part.host]??partCatalog[parent?.key]?.name??"Module";
+  }
+  return ["Lower","Middle","Upper"][Math.floor(part.slot/mountSides)]+" · Mount "+(part.slot%mountSides+1);
+}
+function buildHint(message){
+  byId("modelHint").textContent=message;
+}
+function updatePartTools(){
+  const active=Boolean(pendingPart||selectedPart);
+  byId("modelScene").classList.toggle("is-placing",Boolean(pendingPart));
+  byId("partTools").hidden=!active||payloadOnly||viewMode!=="model";
+  byId("autoPlace").hidden=!pendingPart;
+  for(const id of ["moveUp","moveDown","moveAround"])byId(id).hidden=!selectedPart||!!selectedPart.host;
+  for(const button of byId("partPalette").querySelectorAll("button")){
+    button.setAttribute("aria-pressed",String(button.dataset.part===pendingPart));
+    button.disabled=attachedParts.length>=8;
+  }
+  byId("createPart").disabled=attachedParts.length>=8;
+  for(const button of byId("partList").querySelectorAll("[data-position]"))button.setAttribute("aria-pressed",String(attachedParts[+button.dataset.position]===selectedPart));
+  updateRadiatorMounts();
+  modelDirty=true;
+}
+function selectPart(part){
+  selectedPart=part;pendingPart=null;hoveredMount=null;updatePartTools();
+  buildHint(partCatalog[part.key].name+" selected. Drag it to an open mount or use the move buttons.");
+}
+function cancelPlacement(){
+  pendingPart=null;selectedPart=null;hoveredMount=null;updatePartTools();
+  buildHint("Pick a part, then click a glowing mount. Drag an attached part to move it, or drag the background to orbit.");
+}
+function placePart(slot){
+  if(running||!pendingPart||attachedParts.length>=8||!mountFree(slot))return;
+  const part={key:pendingPart,slot,id:++partSerial};attachedParts.push(part);
+  selectedPart=part;pendingPart=null;hoveredMount=null;renderParts();refresh();
+  buildHint(partCatalog[part.key].name+" attached. Drag it to reposition.");
+}
+function movePart(slot){
+  if(running||!selectedPart||slot<0||slot>=mountsPerRocket||!mountFree(slot,selectedPart))return false;
+  selectedPart.slot=slot;delete selectedPart.host;hoveredMount=null;renderParts();refresh();
+  buildHint(partCatalog[selectedPart.key].name+" moved to "+["lower","middle","upper"][Math.floor(slot/mountSides)]+" mount "+(slot%mountSides+1)+".");
+  return true;
+}
+function renderParts(){
+  const list=byId("partList");
+  list.replaceChildren();
+  attachedParts.forEach((mounted,index)=>{
+    const part=partCatalog[mounted.key],row=document.createElement("div"),remove=document.createElement("button"),select=document.createElement("button"),mount=document.createElement("small");
+    row.className="part-row";remove.type="button";remove.textContent="Remove";
+    select.type="button";select.className="part-select";select.dataset.position=index;
+    mount.textContent=mountedLabel(mounted);
+    select.append(document.createTextNode(part.name),mount);
+    select.addEventListener("click",()=>{selectPart(mounted);normalizedOrbitToPart();showAssembly();});
+    remove.setAttribute("aria-label","Remove "+part.name+" "+(index+1));
+    remove.addEventListener("click",()=>{
+      removeMountedChildren("part:"+mounted.id);
+      attachedParts.splice(attachedParts.indexOf(mounted),1);
+      if(selectedPart===mounted)cancelPlacement();
+      renderParts();refresh();byId("partPalette").querySelector("button").focus();
+    });
+    row.append(select,remove);list.append(row);
+  });
+  updatePartTools();
+}
+for(const [key,el] of Object.entries(controls))if(!["cargoType","throttle","radiatorHost","stationOrbit","stationInventory","stationPort","saveFile"].includes(key)&&!Object.hasOwn(cargoDesignFields,key)&&!key.startsWith("design"))el.addEventListener("input",refresh);
+function addPaletteButton(key,part){
+    const button=document.createElement("button"), detail=document.createElement("small");
+    button.type="button";button.dataset.part=key;detail.textContent=part.detail;
+    button.append(document.createTextNode(part.name),detail);
+    button.addEventListener("click",()=>{
+      if(running)return;
+      if(pendingPart===key){cancelPlacement();return;}
+      pendingPart=key;selectedPart=null;hoveredMount=null;showAssembly();updatePartTools();
+      buildHint("Click a glowing mount to attach the "+part.name.toLowerCase()+".");
+    });
+    byId("partPalette").append(button);
+}
+function createPartPalette(){
+  for(const [key,part] of Object.entries(partCatalog))addPaletteButton(key,part);
+  updatePartTools();
+}
+function customDesign(){
+  const role=controls.designRole.value, base=partCatalog[role]??{mass:.5};
+  const height=+controls.designHeight.value/100,width=+controls.designWidth.value/100,size=height*width;
+  const design={role,height,width,shape:controls.designShape.value,mass:base.mass*size};
+  for(const stat of ["thrust","burn","tank","capacity","guidance","cooling"])if(base[stat])design[stat]=base[stat]*size;
+  const detail=[design.mass.toFixed(1)+" t"];
+  if(design.thrust)detail.push("adds thrust");
+  if(design.tank)detail.push("+"+design.tank.toFixed(1)+" t fuel capacity");
+  if(design.capacity)detail.push("+"+design.capacity.toFixed(1)+" t payload limit");
+  if(design.guidance)detail.push("+"+design.guidance.toFixed(1)+" t servo rating");
+  if(design.cooling)detail.push(design.cooling.toFixed(1)+" cooling");
+  const color=controls.designColor.value;
+  return {...design,name:controls.designName.value.trim()||"Custom "+(base.name??"module").toLowerCase(),detail:detail.join(" · "),color:[1,3,5].map(index=>parseInt(color.slice(index,index+2),16))};
+}
+function updateDesigner(){
+  if(!controls.designRole)return;
+  const design=customDesign();
+  byId("designHeightOut").textContent=controls.designHeight.value+"%";
+  byId("designWidthOut").textContent=controls.designWidth.value+"%";
+  byId("designStats").textContent=design.detail;
+}
+const designControls=["designName","designRole","designShape","designHeight","designWidth","designColor"];
+for(const key of designControls)controls[key]?.addEventListener("input",updateDesigner);
+byId("createPart").addEventListener("click",()=>{
+  if(running||attachedParts.length>=8)return;
+  const design=customDesign(),key="custom-"+(++customPartNumber);
+  partCatalog[key]=design;addPaletteButton(key,design);
+  pendingPart=key;selectedPart=null;hoveredMount=null;showAssembly();updatePartTools();
+  buildHint("Previewing "+design.name+". Click a glowing mount to attach it.");
+});
+byId("autoPlace").addEventListener("click",()=>{
+  const preferred={booster:1,extension:9,bay:17,fin:3}[partCatalog[pendingPart]?.role??pendingPart]??0;
+  const slots=Array.from({length:mountsPerRocket},(_,i)=>(preferred+i)%mountsPerRocket);
+  placePart(slots.find(slot=>mountFree(slot)));
+});
+byId("moveUp").addEventListener("click",()=>{if(selectedPart&&!movePart(selectedPart.slot+mountSides))buildHint("No open mount directly above this part.");});
+byId("moveDown").addEventListener("click",()=>{if(selectedPart&&!movePart(selectedPart.slot-mountSides))buildHint("No open mount directly below this part.");});
+byId("moveAround").addEventListener("click",()=>{
+  if(!selectedPart)return;
+  const base=Math.floor(selectedPart.slot/mountSides)*mountSides;
+  for(let i=1;i<mountSides;i++)if(movePart(base+(selectedPart.slot+i)%mountSides)){normalizedOrbitToPart();return;}
+  buildHint("Every other mount on this ring is occupied.");
+});
+byId("cancelPlacement").addEventListener("click",cancelPlacement);
+byId("addCargo").addEventListener("click",()=>{const type=controls.cargoType.value;addCargo(...cargoTemplates[type],type).focus();refresh();});
+byId("clearElements").addEventListener("click",()=>{selectedElements.clear();updateElementSelection();byId("elementGrid").querySelector("button").focus();});
+byId("fuelRows").addEventListener("click",event=>{const button=event.target.closest("[data-fuel]");if(button&&!running){controls.fuel.value=button.dataset.fuel;refresh();byId("fuelRows").querySelector('[data-fuel="'+button.dataset.fuel+'"]').focus();}});
+for(const button of targetButtons)button.addEventListener("click",()=>{
+  target=button.dataset.target;
+  for(const item of targetButtons)item.setAttribute("aria-pressed",String(item===button));
+  refresh();
+});
+byId("launch").addEventListener("click",()=>{
+  cancelPlacement();
+  state=fresh(configuration());accumulator=0;previous=null;running=true;lock(true);
+  byId("throttle").value=100;showStages();
+  setView("flight");
+  byId("view").focus();
+  report("Flight in progress","Tracking "+state.config.mission.name.toLowerCase()+" with "+state.config.payload.toFixed(1)+" t of payload.");show();
+});
+byId("reset").addEventListener("click",()=>{running=false;lock(false);refresh();setView("model");});
+byId("throttle").addEventListener("input",()=>{
+  if(!running)return;
+  state.throttle=Number(byId("throttle").value)/100;show();
+});
+byId("stage").addEventListener("click",()=>{
+  if(!running||!separateBoosters(state))return;
+  showStages();show();
+  report("Core engine active","Boosters released. The core continues on the remaining shared fuel.");
+});
+byId("capture").addEventListener("click",()=>{
+  if(!running||!captureReady(state))return;
+  state.fuel-=state.config.mission.capture.cost;completeMission(state);
+  running=false;lock(false);deliverStationParts(state);show();report(state.result[0],state.result[1],"success");
+});
+function stationPorts(station){
+  if(!station.modules.length)return [{label:"Start a station core",position:[0,0,0]}];
+  const module=station.modules.find(item=>item.id===stationSelection)??station.modules[0];
+  return stationDirections.map(([x,y,z,label])=>({
+    position:[module.position[0]+x,module.position[1]+y,module.position[2]+z],
+    label:partCatalog[module.key].name+" #"+module.id+" · "+label
+  })).filter(port=>!station.modules.some(item=>item.position.every((value,i)=>value===port.position[i])));
+}
+function setOptions(select,options){
+  const previous=select.value;select.replaceChildren();
+  for(const [value,label] of options){
+    const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);
+  }
+  select.value=options.some(([value])=>value===previous)?previous:options[0]?.[0]??"";
+}
+function renderStation(message){
+  const station=stations[stationOrbit],list=byId("stationParts");
+  const counts=new Map();
+  for(const key of station.inventory)counts.set(key,(counts.get(key)??0)+1);
+  const ports=stationPorts(station);
+  setOptions(byId("stationInventory"),counts.size?[...counts].map(([key,count])=>[key,partCatalog[key].name+" × "+count]):[["","No delivered parts"]]);
+  setOptions(byId("stationPort"),ports.length?ports.map((port,i)=>[String(i),port.label]):[["","No free ports on this module"]]);
+  list.replaceChildren();
+  for(const module of station.modules){
+    const button=document.createElement("button");
+    button.type="button";button.textContent=partCatalog[module.key].name+" #"+module.id;
+    button.setAttribute("aria-pressed",String(module.id===stationSelection));
+    button.addEventListener("click",()=>{stationSelection=module.id;renderStation();byId("stationPort").focus();});
+    list.append(button);
+  }
+  byId("installStationPart").disabled=running||!station.inventory.length||!ports.length;
+  byId("removeStationPart").disabled=running||!stationSelection;
+  byId("stationStatus").textContent=message??(station.modules.length+" installed · "+station.inventory.length+" in orbital inventory");
+  modelDirty=true;
+}
+function connectedModules(modules){
+  if(!modules.length)return true;
+  const visited=new Set([modules[0]]);
+  for(const origin of visited){
+    for(const candidate of modules){
+      const distance=origin.position.reduce((sum,value,i)=>sum+Math.abs(value-candidate.position[i]),0);
+      if(distance===1)visited.add(candidate);
+    }
+  }
+  return visited.size===modules.length;
+}
+byId("stationOrbit").addEventListener("input",()=>{
+  stationOrbit=byId("stationOrbit").value;stationSelection=null;renderStation();
+});
+byId("installStationPart").addEventListener("click",()=>{
+  const station=stations[stationOrbit],key=byId("stationInventory").value,port=stationPorts(station)[Number(byId("stationPort").value)];
+  const index=station.inventory.indexOf(key);
+  if(running||index<0||!port)return;
+  const id=Math.max(0,...station.modules.map(module=>module.id))+1;
+  station.inventory.splice(index,1);station.modules.push({id,key,position:port.position});stationSelection=id;
+  renderStation(partCatalog[key].name+" installed.");
+});
+byId("removeStationPart").addEventListener("click",()=>{
+  const station=stations[stationOrbit],selected=station.modules.find(item=>item.id===stationSelection);
+  if(running||!selected)return;
+  const remaining=station.modules.filter(item=>item!==selected);
+  if(!connectedModules(remaining)){renderStation("Returning that module would split the station. Remove its outer modules first.");return;}
+  station.modules=remaining;station.inventory.push(selected.key);stationSelection=remaining[0]?.id??null;
+  renderStation(partCatalog[selected.key].name+" returned to orbital inventory.");
+});
+byId("abort").addEventListener("click",()=>{
+  if(!running)return;
+  running=false;state.result=["Flight aborted","Launch ended. Reset the flight to return to the workbench."];
+  lock(false);show();report(...state.result);
+});
+byId("view").addEventListener("keydown",event=>{
+  if(!running)return;
+  if(event.code==="Space"){
+    event.preventDefault();byId("stage").click();
+  }else if(event.key==="ArrowUp"||event.key==="ArrowDown"){
+    event.preventDefault();
+    state.throttle=clamp(Math.round(100*state.throttle)+(event.key==="ArrowUp"?5:-5),0,100)/100;
+    byId("throttle").value=state.throttle*100;show();
+  }
+});
+const canvas=byId("view"), ctx=canvas.getContext("2d");
+let seed=804;
+function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+const stars=Array.from({length:230},()=>[random(),random(),random()]);
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+const model=byId("model"), modelCtx=model.getContext("2d");
+let viewMode="model", exploded=false, payloadOnly=false, yaw=.55, pitch=.17, zoom=1, modelDirty=true, drag=null, pickFaces=[], visibleMounts=[];
+function setView(mode){
+  viewMode=mode;
+  byId("modelPane").hidden=mode==="flight";byId("viewTools").hidden=mode==="flight";byId("flightPane").hidden=mode!=="flight";
+  byId("stationControl").hidden=mode!=="station";
+  byId("showModel").setAttribute("aria-pressed",String(mode==="model"));byId("showFlight").setAttribute("aria-pressed",String(mode==="flight"));
+  byId("showStation").setAttribute("aria-pressed",String(mode==="station"));
+  byId("explode").hidden=byId("payloadView").hidden=mode==="station";
+  if(mode==="station"){renderStation();buildHint("Select a module to choose one of its six assembly ports. Drag the background to rotate.");}
+  updatePartTools();
+  modelDirty=true;
+}
+function showAssembly(){
+  if(payloadOnly)setPayloadView(false);
+  revealModel();
+}
+function revealModel(){
+  setView("model");
+  const {top,bottom}=model.getBoundingClientRect();
+  if(top<0||bottom>window.innerHeight)model.scrollIntoView({block:"nearest"});
+}
+function setPayloadView(value){
+  if(value&&(pendingPart||selectedPart))cancelPlacement();
+  payloadOnly=value;modelDirty=true;
+  byId("payloadView").setAttribute("aria-pressed",String(value));
+  byId("explode").disabled=value;updatePartTools();
+  if(value)buildHint("Payload inspection · drag to rotate. Select a model to identify it.");
+  else buildHint("Pick a part, then click a glowing mount. Drag an attached part to move it.");
+}
+function orbit(dx,dy){
+  yaw=(yaw+dx)%(Math.PI*2);pitch=clamp(pitch+dy,-1.25,1.25);modelDirty=true;
+}
+function normalizedOrbitToPart(){
+  if(selectedPart.host)return;
+  yaw=Math.PI/2-(selectedPart.slot%mountSides)*Math.PI*2/mountSides;modelDirty=true;
+}
+function zoomModel(delta){zoom=clamp(zoom+delta,.65,1.65);modelDirty=true;}
+byId("showModel").addEventListener("click",()=>setView("model"));
+byId("showFlight").addEventListener("click",()=>setView("flight"));
+byId("showStation").addEventListener("click",()=>setView("station"));
+byId("payloadView").addEventListener("click",()=>setPayloadView(!payloadOnly));
+byId("explode").addEventListener("click",()=>{
+  exploded=!exploded;modelDirty=true;
+  byId("explode").setAttribute("aria-pressed",String(exploded));
+  if(!pendingPart&&!selectedPart)buildHint(exploded?"Select a component to identify it. Drag the background to orbit.":"Pick a part, then click a glowing mount. Drag an attached part to move it.");
+});
+byId("orbitLeft").addEventListener("click",()=>orbit(-.28,0));
+byId("orbitRight").addEventListener("click",()=>orbit(.28,0));
+byId("zoomIn").addEventListener("click",()=>zoomModel(.14));
+byId("zoomOut").addEventListener("click",()=>zoomModel(-.14));
+model.addEventListener("keydown",event=>{
+  const rotations={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]};
+  if(rotations[event.key]){event.preventDefault();orbit(...rotations[event.key]);}
+  if(event.key==="Escape")cancelPlacement();
+});
+function modelPoint(event){
+  const bounds=model.getBoundingClientRect();return [event.clientX-bounds.left,event.clientY-bounds.top];
+}
+function nearestMount(event){
+  const [x,y]=modelPoint(event);
+  let limit=32,slot=null;
+  for(const mount of visibleMounts){
+    if(!mountFree(mount.slot,selectedPart))continue;
+    const distance=Math.hypot(mount.x-x,mount.y-y);
+    if(distance<limit){limit=distance;slot=mount.slot;}
+  }
+  return slot;
+}
+function modelFace(event){
+  const [x,y]=modelPoint(event);
+  return pickFaces.find(item=>modelCtx.isPointInPath(item.path,x*item.dpr,y*item.dpr));
+}
+model.addEventListener("pointerdown",event=>{
+  if(!event.isPrimary||event.button!==0)return;
+  const face=modelFace(event);
+  const part=viewMode==="model"&&!running&&!pendingPart&&Number.isInteger(face?.partIndex)?attachedParts[face.partIndex]:null;
+  if(part)selectPart(part);
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,distance:0,part,face};
+  model.setPointerCapture(event.pointerId);
+});
+model.addEventListener("pointermove",event=>{
+  if(drag?.id!==event.pointerId){
+    if(pendingPart||selectedPart){hoveredMount=nearestMount(event);modelDirty=true;}
+    return;
+  }
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  drag.x=event.clientX;drag.y=event.clientY;drag.distance+=Math.abs(dx)+Math.abs(dy);
+  if(drag.part){
+    byId("modelScene").classList.toggle("is-moving",drag.distance>=5);
+    hoveredMount=nearestMount(event);modelDirty=true;
+  }else if(drag.distance>=5)orbit(dx*.012,dy*.012);
+});
+model.addEventListener("pointerup",event=>{
+  if(drag?.id!==event.pointerId)return;
+  const slot=nearestMount(event);
+  if(drag.part&&drag.distance>=5){
+    if(slot===null||!movePart(slot))buildHint("Part stayed in place. Drag it onto an open, glowing mount.");
+  }else if(drag.distance<5){
+    if(viewMode==="station"&&drag.face?.orbitalId){stationSelection=drag.face.orbitalId;renderStation();}
+    else if(pendingPart&&slot!==null)placePart(slot);
+    else if(selectedPart&&slot!==null&&!drag.part)movePart(slot);
+    else if(drag.face&&!pendingPart&&!selectedPart)buildHint(drag.face.name);
+  }
+  finishDrag();
+});
+function finishDrag(){
+  drag=null;hoveredMount=null;modelDirty=true;
+  byId("modelScene").classList.remove("is-moving");
+}
+model.addEventListener("lostpointercapture",finishDrag);
+model.addEventListener("pointerleave",()=>{if(!drag){hoveredMount=null;modelDirty=true;}});
+function drawModel(){
+  const w=model.clientWidth,h=model.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+  const pixelWidth=Math.round(w*dpr),pixelHeight=Math.round(h*dpr);
+  if(!modelDirty&&model.width===pixelWidth&&model.height===pixelHeight)return;
+  modelDirty=false;model.width=pixelWidth;model.height=pixelHeight;
+  modelCtx.setTransform(dpr,0,0,dpr,0,0);
+  const inOrbit=viewMode==="station",modules=stations[stationOrbit].modules;
+  const bounds=Array.from({length:3},(_,i)=>[Math.min(0,...modules.map(part=>part.position[i])),Math.max(0,...modules.map(part=>part.position[i]))]);
+  const extent=Math.max(...bounds.map(([min,max])=>max-min)),center=bounds.map(([min,max])=>(min+max)/2);
+  const c=state.config, r=.65*c.frame.width, scale=inOrbit?Math.min(w,h)*zoom/(3.2+extent*1.5):Math.min(h/(payloadOnly?5.9:exploded?9.9:7.9),w/(payloadOnly?6.9:5.8))*zoom;
+  const faces=[],anchors=new Map();
+  let partIndex=null,orbitalId=null;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  function camera([x,y,z]){const turn=x*sy+z*cy;return [x*cy-z*sy,y*cp-turn*sp,y*sp+turn*cp];}
+  function project([x,y,z]){const perspective=inOrbit?1:15/(15-z);return [w/2+x*scale*perspective,h*.51-y*scale*perspective];}
+  function face(points,color,name,shade=1){const coords=points.map(camera);faces.push({points:coords.map(project),depth:coords.reduce((sum,p)=>sum+p[2],0)/coords.length,color,shade,name,partIndex,orbitalId});}
+  function tube(x,z,profile,color,name,sides=24){
+    const rings=profile.map(([y,radius])=>Array.from({length:sides},(_,index)=>{
+      const angle=index*Math.PI*2/sides;return [x+radius*Math.cos(angle),y,z+radius*Math.sin(angle)];
+    }));
+    for(let layer=1;layer<rings.length;layer++){
+      const a=rings[layer-1],b=rings[layer];
+      for(let i=0;i<sides;i++){
+        const j=(i+1)%sides,shade=.65+.30*Math.cos((i+.5)*Math.PI*2/sides-yaw-1);
+        face([a[i],a[j],b[j],b[i]],color,name,shade);
+      }
+    }
+    face(rings[0],color,name,.62);face(rings.at(-1),color,name,.97);
+  }
+  function box(x,y,z,width,height,depth,color,name,angle=0){
+    const co=Math.cos(angle),si=Math.sin(angle);
+    const verts=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([a,b,d])=>{
+      const u=a*width/2,v=d*depth/2;return [x+u*co-v*si,y+b*height/2,z+u*si+v*co];
+    });
+    [[0,1,2,3],[4,5,6,7],[0,4,7,3],[1,5,6,2],[0,1,5,4],[3,2,6,7]].forEach((indices,i)=>face(indices.map(index=>verts[index]),color,name,[.55,.79,.66,.91,.56,1][i]));
+  }
+  function line(a,b){const points=[a,b].map(camera).map(project);modelCtx.moveTo(...points[0]);modelCtx.lineTo(...points[1]);}
+  modelCtx.strokeStyle="#32516988";modelCtx.beginPath();
+  const floor=payloadOnly?-1.25:-3.8;
+  if(!inOrbit){
+    for(let i=-4;i<=4;i++){line([i,floor,-4],[i,floor,4]);line([-4,floor,i],[4,floor,i]);}
+    modelCtx.stroke();
+  }else{
+    for(const [x,y,g] of stars){modelCtx.fillStyle=g>.78?"#adccf1":"#60748d";modelCtx.fillRect(x*w,y*h,g>.85?2:1,1);}
+    const light=modelCtx.createRadialGradient(w*.88,h*.92,2,w*.92,h*1.14,h*.47);
+    light.addColorStop(0,stationOrbit==="earth"?"#387bac":"#a0523e");light.addColorStop(1,"#10162c");
+    modelCtx.fillStyle=light;modelCtx.beginPath();modelCtx.arc(w*.92,h*1.14,h*.47,0,Math.PI*2);modelCtx.fill();
+    if(!modules.length){modelCtx.fillStyle="#d6e7f9";modelCtx.font="15px system-ui";modelCtx.textAlign="center";modelCtx.fillText("Install a delivered module to start this station.",w/2,h*.46);}
+  }
+  const aluminum=[182,210,232], blue=[97,177,225], gold=[240,181,98], violet=[181,152,245], metallic=[100,129,161];
+  function payloadMesh(item,x,y,z,scale){
+    const d=item.design,h=scale*d.height/100,w=scale*d.width/100,radius=w*.49;
+    const color=[1,3,5].map(index=>parseInt(d.color.slice(index,index+2),16));
+    const label=item.name+" · "+item.quantity+" unit"+(item.quantity===1?"":"s")+" · "+item.mass.toFixed(1)+" t";
+    anchors.set("cargo:"+d.id,[x+w*.65,y,z,0]);
+    if(d.shape==="box"){
+      box(x,y,z,w,h,w*.83,color,label);
+      box(x,y+h*.22,z,w*1.025,h*.10,w*.855,metallic,label);
+    }else if(d.shape==="satellite"){
+      box(x,y,z,w*.68,h,w*.59,color,label);
+      for(const side of [-1,1]){
+        box(x+side*w*.52,y,z,w*.37,h*.13,w*.13,metallic,label);
+        box(x+side*w*.79,y,z,w*.51,h*.085,w*.73,blue,label);
+      }
+      tube(x,z,[[y+h*.5,radius*.20],[y+h*.68,radius*.36],[y+h*.73,radius*.61]],aluminum,label,14);
+    }else if(d.shape==="capsule"){
+      tube(x,z,[[y-h*.5,radius*.84],[y-h*.35,radius],[y+h*.17,radius*.87],[y+h*.41,radius*.51],[y+h*.50,radius*.26]],color,label,18);
+    }else{
+      tube(x,z,[[y-h*.5,radius*.85],[y-h*.35,radius],[y+h*.35,radius],[y+h*.5,radius*.85]],color,label,18);
+      tube(x,z,[[y+h*.12,radius*1.025],[y+h*.23,radius*1.025]],metallic,label,18);
+    }
+  }
+  const tankHeight=clamp(c.tank/42,.55,1.85);
+  if(!inOrbit&&payloadOnly){
+    const selected=editingCargo&&cargoDesigns.get(editingCargo);
+    const focus=selected&&c.cargo.find(item=>item.design.id===selected.id);
+    if(selected){
+      payloadMesh(focus??{name:editingCargo.querySelector('input[type="text"]').value.trim()||"Unnamed cargo",quantity:0,mass:0,design:selected},0,0,0,1.55);
+    }else{
+      c.cargo.slice(0,12).forEach((item,i)=>payloadMesh(item,(i%3-1)*1.85,-.44,(Math.floor(i/3)-1.5)*1.35,.7));
+      if(!c.cargo.length){
+        modelCtx.fillStyle="#c1d0e2";modelCtx.font="15px system-ui";modelCtx.textAlign="center";
+        modelCtx.fillText("Add cargo to see it here.",w/2,h*.38);
+      }
+    }
+  }else if(!inOrbit&&exploded){
+    tube(0,0,[[-1.28,r*.75],[-1.13,r*.9],[-1.12+tankHeight,r*.9],[-.95+tankHeight,r*.75]],blue,"Main fuel tank · "+c.tank+" t capacity");
+    tube(-1.65,0,[[-1.35,r],[-1.25,r*1.04],[.87,r*1.04],[.98,r]],aluminum,"Airframe shell");
+    tube(0,0,[[2.87,r],[3.21,r*.84],[3.62,r*.59],[4.02,r*.24],[4.21,.04]],aluminum,"Nose fairing");
+    if(c.servoType!=="none")box(.85,-1.48,.12,.45,.30,.39,gold,"Guidance servo · "+byId("servo").selectedOptions[0].textContent);
+    c.cargo.slice(0,10).forEach((item,i)=>payloadMesh(item,(i%3-1)*.66,1.15+Math.floor(i/3)*.45,0,.32));
+  }else if(!inOrbit){
+    tube(0,0,[[-1.82,r*.82],[-1.62,r], [.95,r],[1.07,r*.96]],aluminum,"Airframe · select Explode view to see internal parts");
+    tube(0,0,[[-1.52,r*1.012],[-1.40,r*1.012]],blue,"Airframe");
+    tube(0,0,[[1.06,r*.96],[1.53,r*.96],[1.98,r*.79],[2.42,r*.46],[2.76,.04]],aluminum,"Nose fairing");
+    tube(0,0,[[1.23,r*.969],[1.40,r*.969]],violet,"Payload compartment");
+  }
+  const bell=clamp(.25+c.engine.thrust*.10,.27,.62), bottom=exploded?-3.22:-2.58;
+  if(!payloadOnly&&!inOrbit){
+    tube(0,0,[[bottom,bell],[bottom+.12,bell],[bottom+.45,bell*.51],[bottom+.78,bell*.66]],metallic,"Main engine");
+    const coreAnchors={airframe:[exploded?-1.65+r:r,.05,0,0],engine:[bell,bottom+.28,0,0],tank:[0,-.45,r,Math.PI/2],
+      fairing:[r*.76,exploded?3.2:1.9,0,0],servo:[exploded?.99:r,-1.43,.15,0],payload:[0,1.44,r,Math.PI/2]};
+    for(const [host,anchor] of Object.entries(coreAnchors))anchors.set(host,anchor);
+    if(!exploded){
+      c.cargo.forEach((item,i)=>anchors.set("cargo:"+item.design.id,[r,1.16+Math.floor(i/4)*.18,(i%4-1.5)*.26,0]));
+    }
+  }
+  function drawMounted(mounted,index,anchor){
+    const {key}=mounted,part=partCatalog[key],label=part.name+" · "+part.detail;
+    partIndex=index;
+    const slot=drag?.part===attachedParts[index]&&hoveredMount!==null?hoveredMount:mounted.slot;
+    const bearing=(slot%mountSides)*Math.PI*2/mountSides,rad=r+(exploded?1.22:.34);
+    const [x,y,z,angle]=anchor??[rad*Math.cos(bearing),mountLevels[Math.floor(slot/mountSides)],rad*Math.sin(bearing),bearing];
+    if(mounted.id)anchors.set("part:"+mounted.id,[x+.32*Math.cos(angle),y,z+.32*Math.sin(angle),angle]);
+    if(part.shape){
+      const length=.88*part.height,radius=.27*part.width,color=part.color;
+      if(part.shape==="box")box(x,y,z,radius*2,length,radius*1.8,color,label,-angle);
+      else if(part.shape==="wing"){
+        const wing=(u,v,d)=>[x+u*Math.cos(angle)-d*Math.sin(angle),y+v,z+u*Math.sin(angle)+d*Math.cos(angle)];
+        const edges=[[-radius,-length*.47],[radius*1.35,-length*.47],[-radius,length*.47]];
+        for(const side of [-1,1])face(edges.map(([u,v])=>wing(u,v,side*.08)),color,label,side===1?.95:.55);
+        for(let i=0;i<3;i++){
+          const a=edges[i],b=edges[(i+1)%3];face([wing(...a,-.08),wing(...b,-.08),wing(...b,.08),wing(...a,.08)],color,label,.71);
+        }
+      }else if(part.shape==="cone")tube(x,z,[[y-length/2,radius],[y-length*.28,radius],[y+length/2,.025]],color,label,18);
+      else tube(x,z,[[y-length/2,radius*.85],[y-length*.36,radius],[y+length*.36,radius],[y+length/2,radius*.85]],color,label,18);
+    }else if(key==="booster"){
+      tube(x,z,[[y-.70,.19],[y-.53,.27],[y+.39,.27],[y+.72,.05]],blue,label,14);
+    }else if(key==="extension"){
+      tube(x,z,[[y-.58,.22],[y-.49,.30],[y+.42,.30],[y+.53,.22]],gold,label,14);
+    }else if(key==="bay"){
+      box(x,y,z,.48,.64,.50,violet,label,-angle);
+    }else if(key==="radiator"){
+      box(x,y,z,.74,.70,.12,[106,161,174],label,-angle);
+      for(let i=-2;i<=2;i++){
+        const offset=i*.14;
+        box(x+offset*Math.cos(angle),y,z+offset*Math.sin(angle),.053,.72,.162,[205,231,237],label,-angle);
+      }
+    }else if(key==="habitat"){
+      tube(x,z,[[y-.65,.18],[y-.55,.34],[y+.49,.34],[y+.63,.18]],aluminum,label,18);
+      tube(x,z,[[y+.16,.35],[y+.27,.35]],violet,label,18);
+    }else if(key==="docking"){
+      tube(x,z,[[y-.30,.21],[y-.15,.30],[y+.19,.30],[y+.23,.36],[y+.30,.36]],metallic,label,18);
+      tube(x,z,[[y+.30,.28],[y+.34,.25]],gold,label,18);
+    }else if(key==="solar"){
+      box(x,y,z,.94,.54,.08,metallic,label,-angle);
+      for(const side of [-1,1]){
+        const offset=.26*side;
+        box(x+offset*Math.cos(angle),y,z+offset*Math.sin(angle),.38,.49,.11,[65,105,187],label,-angle);
+      }
+    }else if(key==="truss"){
+      for(const side of [-1,1]){
+        const offset=side*.23;
+        box(x+offset*Math.cos(angle),y,z+offset*Math.sin(angle),.07,.82,.16,aluminum,label,-angle);
+      }
+      for(const level of [-.32,0,.32])box(x,y+level,z,.50,.07,.16,gold,label,-angle);
+    }else{
+      box(x,y,z,.73,.61,.12,blue,label,-angle);
+    }
+  }
+  if(inOrbit){
+    for(const module of modules){
+      orbitalId=module.id;
+      const [x,y,z]=module.position.map((value,i)=>(value-center[i])*1.24);
+      drawMounted({key:module.key},null,[x,y,z,0]);
+    }
+    orbitalId=null;
+  }else if(!payloadOnly)c.parts.forEach((mounted,index)=>{if(!mounted.host)drawMounted(mounted,index);});
+  const panelQueue=inOrbit?[]:c.parts.map((mounted,index)=>({mounted,index})).filter(item=>item.mounted.host);
+  while(panelQueue.length){
+    const next=panelQueue.findIndex(item=>anchors.has(item.mounted.host));
+    if(next<0)break;
+    const [{mounted,index}]=panelQueue.splice(next,1);
+    const [x,y,z,a]=anchors.get(mounted.host);
+    const draggingToAirframe=drag?.part===attachedParts[index]&&hoveredMount!==null;
+    drawMounted(mounted,index,draggingToAirframe?undefined:[x+.15*Math.cos(a),y,z+.15*Math.sin(a),a]);
+  }
+  if(!inOrbit&&!payloadOnly&&pendingPart){
+    const facing=Math.round((Math.PI/2-yaw)*mountSides/(Math.PI*2));
+    const front=(facing%mountSides+mountSides)%mountSides;
+    const previewSlot=hoveredMount??[front+mountSides,front,front+2*mountSides].find(slot=>mountFree(slot));
+    if(previewSlot!==undefined)drawMounted({key:pendingPart,slot:previewSlot},null);
+  }
+  pickFaces=[];
+  faces.sort((a,b)=>a.depth-b.depth);
+  for(const item of faces){
+    const path=new Path2D();
+    path.moveTo(...item.points[0]);for(const point of item.points.slice(1))path.lineTo(...point);path.closePath();
+    const selected=inOrbit?item.orbitalId!==null&&item.orbitalId===stationSelection:item.partIndex!==null&&attachedParts[item.partIndex]===selectedPart;
+    modelCtx.fillStyle="rgb("+item.color.map(channel=>Math.min(255,Math.round(channel*item.shade+(selected?25:0)))).join(",")+")";
+    modelCtx.fill(path);modelCtx.strokeStyle=selected?"#7ce4ff80":"#14223850";modelCtx.lineWidth=.55;modelCtx.stroke(path);
+    pickFaces.push({path,dpr,name:item.name,partIndex:item.partIndex,orbitalId:item.orbitalId});
+  }
+  pickFaces.reverse();
+  visibleMounts=[];
+  if(!inOrbit&&!payloadOnly&&(pendingPart||selectedPart)){
+    for(let slot=0;slot<mountsPerRocket;slot++){
+      const angle=(slot%mountSides)*Math.PI*2/mountSides,rad=r+(exploded?1.22:.12);
+      const x=rad*Math.cos(angle),z=rad*Math.sin(angle),y=mountLevels[Math.floor(slot/mountSides)];
+      if(camera([x,0,z])[2]<-.05)continue;
+      const [sx,screenY]=project(camera([x,y,z]));
+      const open=mountFree(slot,selectedPart),active=hoveredMount===slot;
+      modelCtx.beginPath();modelCtx.arc(sx,screenY,active?8:4.5,0,Math.PI*2);
+      modelCtx.fillStyle=open?(active?"#b8f6ff":"#75d8ed"):"#78879a";
+      modelCtx.fill();modelCtx.strokeStyle="#10273d";modelCtx.lineWidth=1.7;modelCtx.stroke();
+      visibleMounts.push({slot,x:sx,y:screenY});
+    }
+  }
+}
+function scene(now){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const s=state,c=s.config,progress=clamp(s.alt/c.mission.goal,0,1),rise=reduceMotion.matches?0:progress;
+  const horizon=h*(.86+rise*.38);
+  const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#070c1c");sky.addColorStop(.72,"#132541");sky.addColorStop(1,"#29455d");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  for(const [x,y,g] of stars){ctx.globalAlpha=.21+g*.69;ctx.fillStyle=g>.78?"#9bd9ff":"#d8e8ff";ctx.fillRect(x*w,(y*h+rise*h*.28)%h,g>.92?2:1,g>.92?2:1);}
+  ctx.globalAlpha=1;
+  const px=w*.79,py=h*.29,r=Math.min(w*.13,h*.22);
+  const planetLight=ctx.createRadialGradient(px-r*.55,py-r*.55,1,px,py,r*1.1);
+  planetLight.addColorStop(0,c.mission.color);planetLight.addColorStop(.65,target==="earth"?"#225a89":target==="moon"?"#676e84":"#864738");planetLight.addColorStop(1,"#101329");
+  ctx.save();ctx.shadowColor=c.mission.color;ctx.shadowBlur=17;ctx.fillStyle=planetLight;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.arc(px,py,r-.5,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.13;ctx.strokeStyle="#d5eeff";
+  for(let i=0;i<11;i++){ctx.beginPath();ctx.ellipse(px+i*r*.016,py+(i-5)*r*.13,r,.12*r,-.34,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+  ctx.strokeStyle="#a4d5ff42";ctx.setLineDash([4,7]);ctx.beginPath();ctx.ellipse(px,py,r*1.63,r*.48,-.25,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  if(horizon<h+90){
+    ctx.fillStyle="#16243b";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++){ctx.lineTo(w*i/16,horizon-14+Math.sin(i*2.1)*11+Math.cos(i*.9)*14);}ctx.lineTo(w,h);ctx.fill();
+    ctx.fillStyle="#0a1322";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++)ctx.lineTo(w*i/16,horizon+17+Math.sin(i*1.4)*9);ctx.lineTo(w,h);ctx.fill();
+    ctx.fillStyle="#293751";ctx.fillRect(w*.37,horizon, w*.26,6);
+    ctx.fillStyle="#81e8fc";for(let i=0;i<6;i++)ctx.fillRect(w*.38+i*w*.045,horizon+2,3,2);
+  }
+  const x=w*(.5+rise*.11),y=h*(.86-rise*.31), body=15*c.frame.width, length=Math.min(122,h*.31)*(c.frame.width*.32+.68);
+  ctx.save();ctx.translate(x,y);ctx.rotate(rise*.47);
+  if(running&&s.throttle>0){
+    const flicker=reduceMotion.matches?0:Math.sin(now*.041)*8;
+    const reach=(52+flicker)*(.3+.7*s.throttle);
+    const flame=ctx.createLinearGradient(0,1,0,reach);flame.addColorStop(0,"#f7fdff");flame.addColorStop(.28,c.fuel.color);flame.addColorStop(1,"transparent");
+    ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(-body*.53,0);ctx.quadraticCurveTo(-body*.37,reach*.64,0,reach);ctx.quadraticCurveTo(body*.38,reach*.60,body*.53,0);ctx.fill();
+  }
+  const separationTime=s.separatedAt===null?0:s.t-s.separatedAt;
+  if(s.boosters&&(s.separatedAt===null||separationTime<11)){
+    const visible=Math.min(s.boosters,4), drop=reduceMotion.matches?0:separationTime;
+    ctx.save();
+    ctx.globalAlpha=clamp(1-separationTime/11,0,1);
+    for(let i=0;i<visible;i++){
+      const side=i%2===0?-1:1, offset=side*(body*(1.27+Math.floor(i/2)*.54)+drop*4), bottom=-6+drop*7;
+      const boosterLength=length*.56, radius=body*.34;
+      ctx.fillStyle=i<2?"#80b5d8":"#527ba6";ctx.beginPath();
+      ctx.moveTo(offset-radius,bottom);ctx.lineTo(offset-radius,bottom-boosterLength*.78);ctx.lineTo(offset,bottom-boosterLength);
+      ctx.lineTo(offset+radius,bottom-boosterLength*.78);ctx.lineTo(offset+radius,bottom);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#263b58";ctx.fillRect(offset-radius*.75,bottom,radius*1.5,3);
+    }
+    ctx.restore();
+  }
+  const hull=ctx.createLinearGradient(-body,0,body,0);hull.addColorStop(0,"#5a7896");hull.addColorStop(.44,"#e6f3fa");hull.addColorStop(1,"#768fa7");
+  ctx.fillStyle="#6589aa";ctx.beginPath();ctx.moveTo(-body,-length*.33);ctx.lineTo(-body*1.83,-4);ctx.lineTo(body*1.83,-4);ctx.lineTo(body,-length*.33);ctx.fill();
+  ctx.fillStyle=hull;ctx.beginPath();ctx.moveTo(0,-length);ctx.quadraticCurveTo(body,-length*.83,body,-length*.62);ctx.lineTo(body,-7);ctx.lineTo(-body,-7);ctx.lineTo(-body,-length*.62);ctx.quadraticCurveTo(-body,-length*.83,0,-length);ctx.fill();
+  ctx.fillStyle="#284762";ctx.fillRect(-body,-length*.42,body*2,5);ctx.fillRect(-body*.67,-7,body*1.34,7);
+  ctx.fillStyle="#0b263c";ctx.beginPath();ctx.arc(0,-length*.64,body*.36,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#72c9ec";ctx.stroke();
+  ctx.restore();
+}
+function loop(now){
+  if(running){
+    if(previous!==null)accumulator+=Math.min((now-previous)/1000,.1)*(captureReady(state)?2:7);
+    previous=now;
+    while(accumulator>=.05&&!state.result){advance(state,.05);accumulator-=.05;}
+    if(state.result){running=false;lock(false);deliverStationParts(state);report(state.result[0],state.result[1],state.result[2]?"success":"fail");}
+    show();
+  }
+  if(viewMode==="flight")scene(now);
+  else drawModel();
+  requestAnimationFrame(loop);
+}
+const saveKey="isr-space-simulator-v1";
+const savedControls=["frame","frameSize","reinforcement","engine","enginePower","engineTune","tank","tankCapacity","servo","fuel","load","blendName","power","endurance","heat"];
+function gameSnapshot(){
+  return {version:1,target,stationOrbit,
+    controls:Object.fromEntries(savedControls.map(id=>[id,controls[id].value])),
+    elements:[...selectedElements],
+    designs:Object.fromEntries(Object.entries(partCatalog).filter(([key])=>key.startsWith("custom-"))),
+    parts:attachedParts,cargo:[...byId("cargo").children].map(row=>({
+      name:row.querySelector('input[type="text"]').value,mass:row.querySelector("[data-unit-mass]").value,quantity:cargoQuantity(row),look:cargoDesigns.get(row)
+    })),stations};
+}
+function validateSave(data){
+  const fail=()=>{throw new Error("This file is not a compatible ISR save.");};
+  if(data?.version!==1||!Object.hasOwn(targets,data.target)||!Object.hasOwn(stations,data.stationOrbit)||
+    !data.controls||!data.designs||!data.stations||![data.parts,data.cargo,data.elements].every(Array.isArray))fail();
+  if(data.parts.length>8||data.cargo.length>500||Object.keys(data.designs).length>500)fail();
+  for(const [key,part] of Object.entries(data.designs)){
+    if(!/^custom-[1-9]\d{0,5}$/.test(key)||typeof part?.name!=="string"||typeof part.detail!=="string"||
+      !["cylinder","box","cone","wing"].includes(part.shape)||!["booster","extension","bay","fin","shell","radiator"].includes(part.role)||
+      ![part.height,part.width,part.mass].every(n=>Number.isFinite(n)&&n>0&&n<20)||
+      !Array.isArray(part.color)||part.color.length!==3||!part.color.every(n=>Number.isInteger(n)&&n>=0&&n<=255)||
+      !["thrust","burn","tank","capacity","guidance","cooling"].every(id=>part[id]===undefined||Number.isFinite(part[id])&&part[id]>0&&part[id]<100))fail();
+  }
+  const parts=new Set(),slots=new Set(),cargo=new Set(),hosts=new Set();
+  for(const item of data.cargo){
+    const look=item?.look;
+    if(typeof item?.name!=="string"||!Number.isFinite(Number(item.mass))||Number(item.mass)<0||Number(item.mass)>100||
+       !Number.isInteger(item.quantity)||item.quantity<0||item.quantity>30||
+       !Number.isSafeInteger(look?.id)||look.id<1||cargo.has(look.id)||!["box","cylinder","capsule","satellite"].includes(look.shape)||
+       !/^#[\da-f]{6}$/i.test(look.color)||![look.height,look.width].every(n=>Number(n)>=50&&Number(n)<=175))fail();
+    cargo.add(look.id);
+  }
+  for(const item of data.parts){
+    if(!item||!Number.isSafeInteger(item.id)||item.id<1||parts.has(item.id)||
+       !(Object.hasOwn(data.designs,item.key)||!item.key?.startsWith("custom-")&&Object.hasOwn(partCatalog,item.key)))fail();
+    parts.add(item.id);
+    if(item.host){
+      if(typeof item.host!=="string"||hosts.has(item.host)||!(data.designs[item.key]??partCatalog[item.key]).cooling)fail();
+      hosts.add(item.host);
+    }else{
+      if(!Number.isInteger(item.slot)||item.slot<0||item.slot>=mountsPerRocket||slots.has(item.slot))fail();
+      slots.add(item.slot);
+    }
+  }
+  for(const item of data.parts){
+    const host=item.host;
+    if(!host||Object.hasOwn(coreMounts,host))continue;
+    if(host.startsWith("cargo:")&&cargo.has(Number(host.slice(6))))continue;
+    if(!host.startsWith("part:")||!parts.has(Number(host.slice(5)))||hostChain(host,data.parts).includes(item))fail();
+  }
+  for(const location of Object.keys(stations)){
+    const station=data.stations[location];
+    if(!Array.isArray(station?.modules)||!Array.isArray(station?.inventory)||station.modules.length>500||station.inventory.length>5000||
+      !station.inventory.every(key=>stationKeys.has(key)))fail();
+    const used=new Set(),ids=new Set();
+    for(const module of station.modules){
+      if(!stationKeys.has(module?.key)||!Number.isSafeInteger(module.id)||module.id<1||ids.has(module.id)||
+        !Array.isArray(module.position)||module.position.length!==3||!module.position.every(n=>Number.isInteger(n)&&Math.abs(n)<=500)||
+        used.has(module.position.join(",")))fail();
+      used.add(module.position.join(","));ids.add(module.id);
+    }
+    if(!connectedModules(station.modules))fail();
+  }
+  return data;
+}
+function restoreGame(raw){
+  const data=validateSave(JSON.parse(raw));
+  if(running)throw new Error("End the flight before loading a save.");
+  cancelPlacement();editCargo(null);
+  for(const key of Object.keys(partCatalog))if(key.startsWith("custom-"))delete partCatalog[key];
+  Object.assign(partCatalog,data.designs);customPartNumber=Math.max(0,...Object.keys(data.designs).map(key=>Number(key.slice(7))));
+  attachedParts.splice(0,attachedParts.length,...data.parts);partSerial=Math.max(0,...data.parts.map(part=>part.id));
+  byId("partPalette").replaceChildren();createPartPalette();
+  const manifest=byId("cargo");manifest.replaceChildren();
+  for(const saved of data.cargo){
+    const input=addCargo(saved.name.slice(0,32),Number(saved.mass)),row=input.parentElement??manifest.children[manifest.children.length-1];
+    row.querySelector("[data-quantity]").value=saved.quantity;
+    cargoDesigns.set(row,saved.look);
+  }
+  cargoSerial=Math.max(0,...data.cargo.map(item=>item.look.id));
+  for(const id of savedControls){
+    const value=data.controls[id],input=controls[id];
+    if(typeof value!=="string"&&typeof value!=="number")continue;
+    if(input.tagName==="SELECT"&&![...input.options].some(option=>option.value===String(value)))continue;
+    input.value=String(value);
+  }
+  selectedElements.clear();
+  for(const symbol of data.elements)if(atomicSymbols.includes(symbol))selectedElements.add(symbol);
+  updateElementSelection();
+  for(const orbit of Object.keys(stations))stations[orbit]=data.stations[orbit];
+  stationOrbit=data.stationOrbit;stationSelection=null;byId("stationOrbit").value=stationOrbit;
+  target=data.target;
+  for(const button of targetButtons)button.setAttribute("aria-pressed",String(button.dataset.target===target));
+  renderParts();renderStation();refresh();setView("model");
+}
+byId("saveGame").addEventListener("click",()=>{
+  try{
+    localStorage.setItem(saveKey,JSON.stringify(gameSnapshot()));
+    byId("saveStatus").textContent="Saved in this browser.";
+  }catch{
+    byId("saveStatus").textContent="Browser storage unavailable. Use Export save.";
+  }
+});
+byId("exportSave").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(gameSnapshot(),null,2)],{type:"application/json"}));
+  const link=document.createElement("a");link.href=url;link.download="isr-space-save.json";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  byId("saveStatus").textContent="Save file exported.";
+});
+byId("importSave").addEventListener("click",()=>{if(!running)byId("saveFile").click();else byId("saveStatus").textContent="End the flight before loading a save.";});
+byId("saveFile").addEventListener("change",async()=>{
+  const input=byId("saveFile"),file=input.files?.[0];
+  if(!file)return;
+  try{
+    if(file.size>2000000)throw new Error("This save file is too large.");
+    restoreGame(await file.text());byId("saveStatus").textContent="Save file loaded.";
+  }catch(error){byId("saveStatus").textContent=error.message;}
+  input.value="";
+});
+addCargo("Science module",4,"science");
+createPeriodicTable();
+createPartPalette();
+updateDesigner();
+refresh();renderStation();
+try{
+  const saved=localStorage.getItem(saveKey);
+  if(saved){restoreGame(saved);byId("saveStatus").textContent="Saved build restored.";}
+}catch{}
+requestAnimationFrame(loop);
+</script></html>
