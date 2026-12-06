@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="servo.css?v=studio">
-  <script type="module" src="servo.js?v=studio"></script>
+  <link rel="stylesheet" href="servo.css?v=memory">
+  <script type="module" src="servo.js?v=memory"></script>
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -79,6 +79,10 @@
       </div>
       <p class="servo-status" role="status"></p>
       <form class="servo-form">
+        <div class="servo-memory">
+          <label><input class="servo-remember" type="checkbox"> Remember this chat on this device</label>
+          <button class="servo-clear" type="button">Clear memory</button>
+        </div>
         <select class="servo-mode" aria-label="SERVO mode">
           <option value="chat">Chat</option>
           <option value="image">Create image</option>

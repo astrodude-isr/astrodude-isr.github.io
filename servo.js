@@ -7,7 +7,10 @@ const status = servo.querySelector('.servo-status');
 const form = servo.querySelector('form');
 const input = form.querySelector('textarea');
 const mode = form.querySelector('select');
-const send = form.querySelector('button');
+const send = form.querySelector('button[type="submit"]');
+const remember = form.querySelector('.servo-remember');
+const clearMemory = form.querySelector('.servo-clear');
+const memoryKey = 'isr-servo-memory-v1';
 const endpoint = servo.dataset.endpoint;
 let history = [];
 const mascotUrl = servo.querySelector('.servo-identity img').src;
@@ -27,6 +30,7 @@ function setOpen(open) {
 
 function addMessage(speaker, message) {
   const entry = document.createElement('p');
+  entry.dataset.turn = '';
   const name = document.createElement('strong');
   name.textContent = speaker;
   entry.className = speaker === 'You' ? 'servo-user' : 'servo-reply';
@@ -64,10 +68,52 @@ function addMedia(url, kind, prompt, filename) {
   download.download = filename;
   download.textContent = kind === 'image' ? 'Download image' : 'Download speech';
   const entry = addMessage('SERVO', output);
+  entry.dataset.mediaUrl = url;
   entry.classList.add('servo-media');
   entry.append(download);
   log.scrollTop = log.scrollHeight;
 }
+
+function saveMemory() {
+  try {
+    if (remember.checked) localStorage.setItem(memoryKey, JSON.stringify(history));
+    else localStorage.removeItem(memoryKey);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(memoryKey));
+  if (Array.isArray(saved) && saved.length <= 12 && saved.length % 2 === 0 &&
+      saved.every((message, index) => message?.role === (index % 2 ? 'assistant' : 'user') &&
+        typeof message.content === 'string' && message.content.length <= (index % 2 ? 3500 : 1500))) {
+    remember.checked = true;
+    history = saved;
+    for (const message of history) addMessage(message.role === 'user' ? 'You' : 'SERVO', message.content);
+  }
+} catch {
+  // A damaged or unavailable store should not stop a new conversation.
+}
+
+remember.addEventListener('change', () => {
+  if (!saveMemory()) {
+    remember.checked = false;
+    status.textContent = 'This browser could not update saved memory.';
+  } else {
+    status.textContent = remember.checked ? 'Recent chat will be saved in this browser.' : 'Saved memory is off.';
+  }
+});
+
+clearMemory.addEventListener('click', () => {
+  history = [];
+  for (const entry of log.querySelectorAll('[data-turn]')) {
+    if (entry.dataset.mediaUrl) URL.revokeObjectURL(entry.dataset.mediaUrl);
+    entry.remove();
+  }
+  status.textContent = saveMemory() ? 'Chat memory cleared.' : 'Chat cleared here. This browser could not update saved memory.';
+});
 
 launcher?.addEventListener('click', () => setOpen(panel.hidden));
 close?.addEventListener('click', () => setOpen(false));
@@ -97,6 +143,7 @@ form.addEventListener('submit', async event => {
   const current = { role: 'user', content: message };
   const request = kind === 'chat' ? { messages: [...history, current] } : { kind, prompt: message };
   send.disabled = mode.disabled = true;
+  clearMemory.disabled = true;
   status.textContent = settings.pending;
   try {
     const response = await fetch(endpoint, {
@@ -120,10 +167,20 @@ form.addEventListener('submit', async event => {
       addMessage('You', message);
       addMessage('SERVO', reply);
       history = [...history, current, { role: 'assistant', content: reply.slice(0, 3500) }].slice(-12);
+      if (remember.checked && !saveMemory()) {
+        remember.checked = false;
+        status.textContent = 'This browser could not save the chat.';
+        return;
+      }
     } else {
       const blob = await response.blob();
       const isPng = kind === 'image' && blob.type === 'image/png';
       if (!blob.size || (!isPng && blob.type !== settings.type)) throw new Error('Invalid media');
+      if (kind === 'image') {
+        servo.dataset.imageRoute = response.headers.get('X-Servo-Image-Route') ?? '';
+        servo.dataset.imageTokenStatus = response.headers.get('X-Servo-Token-Status') ?? '';
+        servo.dataset.imageHybridStatus = response.headers.get('X-Servo-Hybrid-Status') ?? '';
+      }
       addMessage('You', message);
       addMedia(URL.createObjectURL(blob), kind, message, isPng ? 'servo-image.png' : settings.filename);
     }
@@ -133,6 +190,7 @@ form.addEventListener('submit', async event => {
     status.textContent = 'SERVO could not finish. Your prompt is ready to retry.';
   } finally {
     send.disabled = mode.disabled = false;
+    clearMemory.disabled = false;
     if (!panel.hidden && document.activeElement === document.body) input.focus();
   }
 });
