@@ -69,6 +69,9 @@
 .servo-memory label { display: flex; align-items: center; gap: 4px; }
 .servo .servo-clear { min-height: 30px; padding: 0 6px; font-size: 11px; }
 .servo-compose { display: flex; gap: 8px; align-items: stretch; }
+.servo-attachment { display: grid; gap: 4px; font-size: 12px; color: #beb5a2; }
+.servo-attachment[hidden] { display: none; }
+.servo-upload { max-width: 100%; color: inherit; font: inherit; }
 .servo-mode { width: fit-content; min-height: 36px; color: var(--gold); }
 .servo-mode, .servo-form textarea {
   flex: 1;

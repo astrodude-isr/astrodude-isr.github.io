@@ -10,6 +10,8 @@ const mode = form.querySelector('select');
 const send = form.querySelector('button[type="submit"]');
 const remember = form.querySelector('.servo-remember');
 const clearMemory = form.querySelector('.servo-clear');
+const upload = form.querySelector('.servo-upload');
+const attachment = form.querySelector('.servo-attachment');
 const memoryKey = 'isr-servo-memory-v1';
 const endpoint = servo.dataset.endpoint;
 let history = [];
@@ -126,6 +128,7 @@ mode.addEventListener('change', () => {
   input.placeholder = settings.placeholder;
   send.textContent = settings.action;
   status.textContent = '';
+  attachment.hidden = mode.value !== 'chat';
 });
 input.addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -136,16 +139,31 @@ input.addEventListener('keydown', event => {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  const message = input.value.trim();
-  if (!message || send.disabled || !endpoint) return;
   const kind = mode.value;
+  const file = kind === 'chat' ? upload.files[0] : null;
+  const message = input.value.trim();
+  if ((!message && !file) || send.disabled || !endpoint) return;
+  if (file && (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
+      !file.size || file.size > 2 * 1024 * 1024)) {
+    status.textContent = 'Choose a JPEG, PNG or WebP image up to 2 MB.';
+    return;
+  }
   const settings = configurations[kind];
-  const current = { role: 'user', content: message };
+  const current = { role: 'user', content: message || 'Describe this image.' };
   const request = kind === 'chat' ? { messages: [...history, current] } : { kind, prompt: message };
   send.disabled = mode.disabled = true;
   clearMemory.disabled = true;
+  upload.disabled = true;
   status.textContent = settings.pending;
   try {
+    if (file) {
+      request.image = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -164,9 +182,10 @@ form.addEventListener('submit', async event => {
     if (kind === 'chat') {
       const { reply } = await response.json();
       if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty reply');
-      addMessage('You', message);
+      addMessage('You', file ? current.content + ' (Image attached)' : message);
       addMessage('SERVO', reply);
       history = [...history, current, { role: 'assistant', content: reply.slice(0, 3500) }].slice(-12);
+      if (file) upload.value = '';
       if (remember.checked && !saveMemory()) {
         remember.checked = false;
         status.textContent = 'This browser could not save the chat.';
@@ -191,6 +210,7 @@ form.addEventListener('submit', async event => {
   } finally {
     send.disabled = mode.disabled = false;
     clearMemory.disabled = false;
+    upload.disabled = false;
     if (!panel.hidden && document.activeElement === document.body) input.focus();
   }
 });

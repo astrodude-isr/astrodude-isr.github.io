@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="servo.css?v=memory">
-  <script type="module" src="servo.js?v=memory"></script>
+  <link rel="stylesheet" href="servo.css?v=attachments">
+  <script type="module" src="servo.js?v=attachments"></script>
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -24,7 +24,6 @@
       <a href="#mission">Mission</a>
       <a href="#explore">Explore</a>
       <a class="nav-play" href="https://astrodude-isr.github.io/starbound/">Play Starbound <span>↗</span></a>
-      <a class="nav-play" href="/isr-space-simulator.html">Space Simulator</a>
     </nav>
   </header>
 
@@ -89,8 +88,11 @@
           <option value="image">Create image</option>
           <option value="audio">Create speech</option>
         </select>
+        <label class="servo-attachment">Attach an image (JPEG, PNG or WebP, up to 2 MB)
+          <input class="servo-upload" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
         <div class="servo-compose">
-          <textarea aria-label="Message to SERVO" placeholder="Ask SERVO a question…" required maxlength="1500" rows="2"></textarea>
+          <textarea aria-label="Message to SERVO" placeholder="Ask SERVO a question…" maxlength="1500" rows="2"></textarea>
           <button type="submit">Send</button>
         </div>
       </form>
