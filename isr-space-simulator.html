@@ -11,6 +11,7 @@
 .destinations{grid-template-columns:repeat(4,minmax(0,1fr))}.part-designer{border:1px solid var(--line);border-radius:9px;margin:9px 0;padding:8px 10px}.part-designer summary{margin:0}.part-designer input[type=color]{width:100%;height:33px;border:1px solid var(--line);border-radius:6px;background:#0d1523}.part-palette button{overflow-wrap:anywhere}.flight-actions .capture{background:#1d534e;border-color:#75d9bd;color:#e4fff7}@media(max-width:650px){.destinations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cargo-row .design-cargo{grid-column:1 / -1;grid-row:auto;justify-self:start;padding:5px 8px;font-size:13px}.cargo-row .design-cargo[aria-pressed=true]{border-color:var(--cyan);background:#194256}.cargo-editor{border:1px solid var(--line);border-radius:9px;margin:8px 0;padding:10px}.cargo-editor input[type=color]{width:100%;height:33px;border:1px solid var(--line);border-radius:6px;background:#0d1523}.cargo-editor strong{font-size:14px;overflow-wrap:anywhere}
 .save-area{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:7px}.save-area button{padding:6px 9px;font-size:13px}.save-area small{width:100%;text-align:right}.station-layout{padding:12px;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}.station-layout h2,.station-layout p{grid-column:1/-1;margin:0}.station-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}.station-fields select{font-size:14px}.station-fields button{margin-top:6px;padding:6px}.station-list{display:flex;gap:6px;flex-wrap:wrap;align-content:start}.station-list button{padding:5px 8px;font-size:13px}.station-list button[aria-pressed=true]{background:#194256;border-color:var(--cyan)}.station-inventory{min-width:0}.station-inventory select{font-size:14px}@media(max-width:580px){header{align-items:flex-start}.save-area{max-width:165px}.save-area .badge{display:none}.station-layout{grid-template-columns:1fr}}
+.hangar-scene{background:radial-gradient(ellipse at 50% 27%,#27445c,#101c2b 49%,#070d17 90%)}.hangar-status{pointer-events:none;position:absolute;top:12px;left:12px;padding:7px 10px;border:1px solid #52778b80;border-radius:6px;background:#101e2ce8;color:#b5efff;font:12px var(--mono)}.inventory-button{border-color:#52879e;color:#c2f3ff}.inventory-panel{position:absolute;z-index:2;inset:0 auto 0 0;width:min(360px,100%);padding:14px;background:#0e1623f7;border-right:1px solid #395468;box-shadow:12px 0 32px #0007;overflow:auto;overscroll-behavior:contain}.inventory-header,.inventory-tabs{display:flex;gap:7px;align-items:center}.inventory-header{justify-content:space-between;margin-bottom:10px}.inventory-header h2{margin:0;font-size:18px}.inventory-panel button{padding:7px 9px}.inventory-tabs button[aria-pressed=true]{background:#194256;border-color:var(--cyan);color:#e4faff}.inventory-panel .part-palette button{min-height:60px}.inventory-panel .rocket-picker{grid-template-columns:1fr}.rocket-picker strong{display:block;font-size:14px}.inventory-panel .caption{margin:8px 0}
 [hidden]{display:none!important}
 </style>
 <main>
@@ -41,7 +42,7 @@
 <label for="fuel">Virtual fuel</label><select id="fuel"></select>
 <label for="load">Fuel tank fill <output id="fillOut"></output></label><input type="range" id="load" min="10" max="100" value="85">
 <div class="part-title">Attachable parts</div>
-<div class="part-palette" id="partPalette" role="group" aria-label="Part palette"></div>
+<button id="builderInventory" class="sub-action inventory-button" type="button">Browse inventory</button>
 <div class="cargo-options" id="radiatorMount" hidden><div><label for="radiatorHost">Radiator mount</label><select id="radiatorHost"></select></div><button id="mountRadiator" class="sub-action" type="button">Mount panel</button></div>
 <details class="part-designer"><summary>Design a custom part</summary>
 <label for="designName">Part name</label><input id="designName" type="text" maxlength="28" placeholder="My custom part">
@@ -74,7 +75,7 @@
 <p class="caption">Fictional game ratings. Higher endurance slows fuel use. Higher heat raises the risk of engine failure.</p></section>
 </div>
 <div class="stack"><section class="card" aria-label="Rocket workbench and flight display">
-<div class="workbench-toolbar" role="group" aria-label="Display mode"><button id="showModel" aria-pressed="true">3D workbench</button><button id="showFlight" aria-pressed="false">Flight view</button><button id="showStation" aria-pressed="false">Orbital station</button>
+<div class="workbench-toolbar" role="group" aria-label="Display mode"><button id="showModel" aria-pressed="true">3D hangar</button><button id="inventoryToggle" class="inventory-button" aria-expanded="false" aria-controls="inventoryPanel" type="button">Inventory <small>I</small></button><button id="showFlight" aria-pressed="false">Flight view</button><button id="showStation" aria-pressed="false">Orbital station</button>
 <div class="view-tools" id="viewTools"><button id="explode" aria-pressed="false">Explode view</button><button id="payloadView" aria-pressed="false">Payload view</button><button id="orbitLeft" aria-label="Rotate left">↶</button><button id="orbitRight" aria-label="Rotate right">↷</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
 <div id="stationControl" class="station-layout" hidden>
 <h2>Orbital assembly</h2><p class="caption">Launch station modules to Earth orbit or Mars orbit. Delivered parts go into that orbit’s inventory.</p>
@@ -83,7 +84,13 @@
 <div><label for="stationPort">Assembly port</label><select id="stationPort"></select><div class="station-fields"><button id="installStationPart" type="button">Install part</button><button id="removeStationPart" type="button">Return selected part</button></div></div>
 <div id="stationParts" class="station-list" role="group" aria-label="Installed station parts"></div><p class="caption" id="stationStatus" role="status"></p>
 </div>
-<div id="modelPane"><div class="model-scene" id="modelScene"><canvas id="model" tabindex="0" aria-label="Interactive 3D assembly. Drag the background or use arrow keys to rotate."></canvas></div><p class="caption model-help" id="modelHint" role="status">Pick a part, then click a glowing mount. Drag an attached part to move it, or drag the background to orbit.</p>
+<div id="modelPane"><div class="model-scene hangar-scene" id="modelScene"><canvas id="model" tabindex="0" aria-label="Interactive 3D assembly. Drag the background or use arrow keys to rotate."></canvas><span class="hangar-status" id="hangarStatus">HANGAR · VECTOR</span>
+<section id="inventoryPanel" class="inventory-panel" aria-label="Hangar inventory" hidden>
+<div class="inventory-header"><h2>Hangar inventory</h2><button id="closeInventory" type="button" aria-label="Close inventory">Close</button></div>
+<div class="inventory-tabs"><button id="rocketTab" aria-pressed="true" type="button">Rockets</button><button id="partsTab" aria-pressed="false" type="button">Parts</button></div>
+<div id="rocketShelf"><p class="caption">Choose a rocket to change its airframe, engine, and tank. Your attached parts and cargo stay aboard.</p><div id="rocketPicker" class="part-palette rocket-picker"></div></div>
+<div id="partsShelf" hidden><p class="caption">Select a part, then click a glowing mount on the rocket.</p><div class="part-palette" id="partPalette" role="group" aria-label="Available parts"></div></div>
+</section></div><p class="caption model-help" id="modelHint" role="status">Open Inventory or press I to choose a rocket or part. Drag the background to rotate the rocket.</p>
 <div class="part-tools" id="partTools" hidden role="group" aria-label="Placement controls"><button id="autoPlace" type="button">Snap to next open mount</button><button id="moveUp" type="button">Move up</button><button id="moveDown" type="button">Move down</button><button id="moveAround" type="button">Move around</button><button id="cancelPlacement" type="button">Cancel</button></div></div>
 <div id="flightPane" hidden><div class="viewport"><canvas id="view" tabindex="0" aria-label="Animated flight view. While focused, press Space to separate boosters or up and down to adjust throttle."></canvas><div class="hud"><span id="phase">ON THE PAD</span><span id="time">T+ 00:00</span></div></div>
 <div class="telemetry"><div class="metric"><small>ALTITUDE</small><b id="alt">0.0 km</b></div><div class="metric"><small>SPEED</small><b id="speed">0.00 km/s</b></div><div class="metric"><small>FUEL</small><b id="remaining">100%</b><div class="fuelbar" role="presentation"><i id="bar"></i></div></div><div class="metric"><small>HEAT</small><b id="temp">0%</b></div></div>
@@ -377,6 +384,7 @@ function refresh(){
   }
   updateFuelList();
   const c=configuration();
+  byId("hangarStatus").textContent="HANGAR · "+(controls.frame.value==="custom"?"CUSTOM":rocketPresets[controls.frame.value].name.toUpperCase())+" · "+attachedParts.length+"/8 PARTS";
   updateCargoEditor();
   for(const key of ["frame","engine","tank"])byId(key+"Options").hidden=controls[key].value!=="custom";
   for(const key of ["frameSize","reinforcement","enginePower","engineTune","tankCapacity"]){
@@ -404,6 +412,7 @@ function lock(value){
   for(const button of [...targetButtons,...document.querySelectorAll("[data-fuel]")])button.disabled=value;
   for(const button of byId("partTools").querySelectorAll("button"))button.disabled=value;
   byId("throttle").disabled=!value;byId("abort").disabled=!value;
+  byId("inventoryToggle").disabled=value;
   renderStation();
 }
 function mountFree(slot,except=null){return !attachedParts.some(part=>part!==except&&part.slot===slot);}
@@ -483,7 +492,7 @@ function updatePartTools(){
   for(const id of ["moveUp","moveDown","moveAround"])byId(id).hidden=!selectedPart||!!selectedPart.host;
   for(const button of byId("partPalette").querySelectorAll("button")){
     button.setAttribute("aria-pressed",String(button.dataset.part===pendingPart));
-    button.disabled=attachedParts.length>=8;
+    button.disabled=running||attachedParts.length>=8;
   }
   byId("createPart").disabled=attachedParts.length>=8;
   for(const button of byId("partList").querySelectorAll("[data-position]"))button.setAttribute("aria-pressed",String(attachedParts[+button.dataset.position]===selectedPart));
@@ -525,7 +534,7 @@ function renderParts(){
       removeMountedChildren("part:"+mounted.id);
       attachedParts.splice(attachedParts.indexOf(mounted),1);
       if(selectedPart===mounted)cancelPlacement();
-      renderParts();refresh();byId("partPalette").querySelector("button").focus();
+      renderParts();refresh();byId("builderInventory").focus();
     });
     row.append(select,remove);list.append(row);
   });
@@ -540,6 +549,7 @@ function addPaletteButton(key,part){
       if(running)return;
       if(pendingPart===key){cancelPlacement();return;}
       pendingPart=key;selectedPart=null;hoveredMount=null;showAssembly();updatePartTools();
+      setInventory(false);model.focus();
       buildHint("Click a glowing mount to attach the "+part.name.toLowerCase()+".");
     });
     byId("partPalette").append(button);
@@ -710,8 +720,61 @@ const stars=Array.from({length:230},()=>[random(),random(),random()]);
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
 const model=byId("model"), modelCtx=model.getContext("2d");
 let viewMode="model", exploded=false, payloadOnly=false, yaw=.55, pitch=.17, zoom=1, modelDirty=true, drag=null, pickFaces=[], visibleMounts=[];
+const rocketPresets={
+  scout:{name:"Scout",engine:"spark",detail:"Lightweight stack · 7 t payload limit"},
+  vector:{name:"Vector",engine:"nova",detail:"Balanced stack · 15 t payload limit"},
+  atlas:{name:"Pioneer",engine:"titan",detail:"Heavy stack · 25 t payload limit"}
+};
+let inventoryOpen=false;
+function setInventory(open){
+  if(open&&running)return;
+  inventoryOpen=open;
+  byId("inventoryPanel").hidden=!open;
+  byId("inventoryToggle").setAttribute("aria-expanded",String(open));
+  if(open)byId(byId("rocketShelf").hidden?"partsTab":"rocketTab").focus();
+}
+function inventorySection(parts){
+  byId("rocketShelf").hidden=parts;byId("partsShelf").hidden=!parts;
+  byId("rocketTab").setAttribute("aria-pressed",String(!parts));
+  byId("partsTab").setAttribute("aria-pressed",String(parts));
+}
+function openInventory(parts=false){
+  if(running)return;
+  showAssembly();inventorySection(parts);setInventory(true);
+  byId("inventoryToggle").scrollIntoView?.({block:"nearest"});
+}
+function closeInventory(){setInventory(false);byId("inventoryToggle").focus();}
+function createRocketPicker(){
+  for(const [key,preset] of Object.entries(rocketPresets)){
+    const button=document.createElement("button"),title=document.createElement("strong"),detail=document.createElement("small");
+    button.type="button";title.textContent=preset.name;detail.textContent=preset.detail;
+    button.append(title,detail);
+    button.addEventListener("click",()=>{
+      if(running)return;
+      controls.frame.value=key;controls.engine.value=preset.engine;controls.tank.value="matched";
+      cancelPlacement();setInventory(false);refresh();model.focus();
+      buildHint(preset.name+" ready. Open Inventory to equip parts.");
+    });
+    byId("rocketPicker").append(button);
+  }
+}
+byId("inventoryToggle").addEventListener("click",()=>inventoryOpen?closeInventory():openInventory());
+byId("builderInventory").addEventListener("click",()=>openInventory(true));
+byId("closeInventory").addEventListener("click",closeInventory);
+byId("rocketTab").addEventListener("click",()=>inventorySection(false));
+byId("partsTab").addEventListener("click",()=>inventorySection(true));
+window.addEventListener("keydown",event=>{
+  if(event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.repeat)return;
+  if(event.key==="Escape"&&inventoryOpen){event.preventDefault();closeInventory();return;}
+  if(event.key.toLowerCase()!=="i"||event.target?.closest?.("input, select, textarea, [contenteditable]")||running)return;
+  event.preventDefault();
+  if(inventoryOpen)closeInventory();
+  else openInventory();
+});
 function setView(mode){
   viewMode=mode;
+  if(mode!=="model")setInventory(false);
+  byId("hangarStatus").hidden=mode!=="model"||payloadOnly;
   byId("modelPane").hidden=mode==="flight";byId("viewTools").hidden=mode==="flight";byId("flightPane").hidden=mode!=="flight";
   byId("stationControl").hidden=mode!=="station";
   byId("showModel").setAttribute("aria-pressed",String(mode==="model"));byId("showFlight").setAttribute("aria-pressed",String(mode==="flight"));
@@ -733,6 +796,7 @@ function revealModel(){
 function setPayloadView(value){
   if(value&&(pendingPart||selectedPart))cancelPlacement();
   payloadOnly=value;modelDirty=true;
+  byId("hangarStatus").hidden=value||viewMode!=="model";
   byId("payloadView").setAttribute("aria-pressed",String(value));
   byId("explode").disabled=value;updatePartTools();
   if(value)buildHint("Payload inspection · drag to rotate. Select a model to identify it.");
@@ -862,6 +926,20 @@ function drawModel(){
   if(!inOrbit){
     for(let i=-4;i<=4;i++){line([i,floor,-4],[i,floor,4]);line([-4,floor,i],[4,floor,i]);}
     modelCtx.stroke();
+    if(!payloadOnly){
+      modelCtx.beginPath();modelCtx.strokeStyle="#49657766";modelCtx.lineWidth=2;
+      for(const z of [-3.7,3.7]){
+        line([-3.8,floor,z],[-3.8,3.7,z]);line([3.8,floor,z],[3.8,3.7,z]);
+        line([-3.8,3.7,z],[3.8,3.7,z]);
+      }
+      line([-3.8,3.7,-3.7],[-3.8,3.7,3.7]);line([3.8,3.7,-3.7],[3.8,3.7,3.7]);modelCtx.stroke();
+      modelCtx.beginPath();modelCtx.strokeStyle="#c7944b8c";modelCtx.lineWidth=2.5;
+      for(let i=0;i<48;i++){
+        const a=i*Math.PI/24,b=(i+1)*Math.PI/24;
+        line([1.4*Math.cos(a),floor+.02,1.4*Math.sin(a)],[1.4*Math.cos(b),floor+.02,1.4*Math.sin(b)]);
+      }
+      modelCtx.stroke();
+    }
   }else{
     for(const [x,y,g] of stars){modelCtx.fillStyle=g>.78?"#adccf1":"#60748d";modelCtx.fillRect(x*w,y*h,g>.85?2:1,1);}
     const light=modelCtx.createRadialGradient(w*.88,h*.92,2,w*.92,h*1.14,h*.47);
@@ -1217,6 +1295,7 @@ byId("saveFile").addEventListener("change",async()=>{
 addCargo("Science module",4,"science");
 createPeriodicTable();
 createPartPalette();
+createRocketPicker();
 updateDesigner();
 refresh();renderStation();
 try{
