@@ -12,6 +12,7 @@
 .cargo-row .design-cargo{grid-column:1 / -1;grid-row:auto;justify-self:start;padding:5px 8px;font-size:13px}.cargo-row .design-cargo[aria-pressed=true]{border-color:var(--cyan);background:#194256}.cargo-editor{border:1px solid var(--line);border-radius:9px;margin:8px 0;padding:10px}.cargo-editor input[type=color]{width:100%;height:33px;border:1px solid var(--line);border-radius:6px;background:#0d1523}.cargo-editor strong{font-size:14px;overflow-wrap:anywhere}
 .save-area{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:7px}.save-area button{padding:6px 9px;font-size:13px}.save-area small{width:100%;text-align:right}.station-layout{padding:12px;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}.station-layout h2,.station-layout p{grid-column:1/-1;margin:0}.station-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}.station-fields select{font-size:14px}.station-fields button{margin-top:6px;padding:6px}.station-list{display:flex;gap:6px;flex-wrap:wrap;align-content:start}.station-list button{padding:5px 8px;font-size:13px}.station-list button[aria-pressed=true]{background:#194256;border-color:var(--cyan)}.station-inventory{min-width:0}.station-inventory select{font-size:14px}@media(max-width:580px){header{align-items:flex-start}.save-area{max-width:165px}.save-area .badge{display:none}.station-layout{grid-template-columns:1fr}}
 .hangar-scene{background:radial-gradient(ellipse at 50% 27%,#27445c,#101c2b 49%,#070d17 90%)}.hangar-status{pointer-events:none;position:absolute;top:12px;left:12px;padding:7px 10px;border:1px solid #52778b80;border-radius:6px;background:#101e2ce8;color:#b5efff;font:12px var(--mono)}.inventory-button{border-color:#52879e;color:#c2f3ff}.inventory-panel{position:absolute;z-index:2;inset:0 auto 0 0;width:min(360px,100%);padding:14px;background:#0e1623f7;border-right:1px solid #395468;box-shadow:12px 0 32px #0007;overflow:auto;overscroll-behavior:contain}.inventory-header,.inventory-tabs{display:flex;gap:7px;align-items:center}.inventory-header{justify-content:space-between;margin-bottom:10px}.inventory-header h2{margin:0;font-size:18px}.inventory-panel button{padding:7px 9px}.inventory-tabs button[aria-pressed=true]{background:#194256;border-color:var(--cyan);color:#e4faff}.inventory-panel .part-palette button{min-height:60px}.inventory-panel .rocket-picker{grid-template-columns:1fr}.rocket-picker strong{display:block;font-size:14px}.inventory-panel .caption{margin:8px 0}
+.destinations{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:650px){.destinations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 [hidden]{display:none!important}
 </style>
 <main>
@@ -21,6 +22,8 @@
 <button class="destination" data-target="moon" aria-pressed="false"><i class="planet moon" aria-hidden="true"></i><span><strong>Moon</strong><small>Lunar flyby</small></span></button>
 <button class="destination" data-target="mars" aria-pressed="false"><i class="planet mars" aria-hidden="true"></i><span><strong>Mars</strong><small>Mars flyby</small></span></button>
 <button class="destination" data-target="marsOrbit" aria-pressed="false"><i class="planet mars" aria-hidden="true"></i><span><strong>Mars orbit</strong><small>Orbital capture</small></span></button>
+<button class="destination" data-target="moonLanding" aria-pressed="false"><i class="planet moon" aria-hidden="true"></i><span><strong>Moon landing</strong><small>Lunar surface</small></span></button>
+<button class="destination" data-target="marsLanding" aria-pressed="false"><i class="planet mars" aria-hidden="true"></i><span><strong>Mars landing</strong><small>Martian surface</small></span></button>
 </nav>
 <div class="layout">
 <div class="stack">
@@ -75,11 +78,11 @@
 <p class="caption">Fictional game ratings. Higher endurance slows fuel use. Higher heat raises the risk of engine failure.</p></section>
 </div>
 <div class="stack"><section class="card" aria-label="Rocket workbench and flight display">
-<div class="workbench-toolbar" role="group" aria-label="Display mode"><button id="showModel" aria-pressed="true">3D hangar</button><button id="inventoryToggle" class="inventory-button" aria-expanded="false" aria-controls="inventoryPanel" type="button">Inventory <small>I</small></button><button id="showFlight" aria-pressed="false">Flight view</button><button id="showStation" aria-pressed="false">Orbital station</button>
+<div class="workbench-toolbar" role="group" aria-label="Display mode"><button id="showModel" aria-pressed="true">3D hangar</button><button id="inventoryToggle" class="inventory-button" aria-expanded="false" aria-controls="inventoryPanel" type="button">Inventory <small>I</small></button><button id="showFlight" aria-pressed="false">Flight view</button><button id="showStation" aria-pressed="false">Stations &amp; bases</button>
 <div class="view-tools" id="viewTools"><button id="explode" aria-pressed="false">Explode view</button><button id="payloadView" aria-pressed="false">Payload view</button><button id="orbitLeft" aria-label="Rotate left">↶</button><button id="orbitRight" aria-label="Rotate right">↷</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
 <div id="stationControl" class="station-layout" hidden>
-<h2>Orbital assembly</h2><p class="caption">Launch station modules to Earth orbit or Mars orbit. Delivered parts go into that orbit’s inventory.</p>
-<div><label for="stationOrbit">Station location</label><select id="stationOrbit"><option value="earth">Earth orbit</option><option value="marsOrbit">Mars orbit</option></select>
+<h2 id="assemblyTitle">Orbital assembly</h2><p class="caption" id="assemblyHelp">Launch modules to deliver them to this location’s inventory.</p>
+<div><label for="stationOrbit">Assembly location</label><select id="stationOrbit"><option value="earth">Earth orbit</option><option value="marsOrbit">Mars orbit</option><option value="moonLanding">Moon surface</option><option value="marsLanding">Mars surface</option></select>
 <label for="stationInventory">Delivered parts</label><select id="stationInventory"></select></div>
 <div><label for="stationPort">Assembly port</label><select id="stationPort"></select><div class="station-fields"><button id="installStationPart" type="button">Install part</button><button id="removeStationPart" type="button">Return selected part</button></div></div>
 <div id="stationParts" class="station-list" role="group" aria-label="Installed station parts"></div><p class="caption" id="stationStatus" role="status"></p>
@@ -129,12 +132,17 @@ const partCatalog={
   habitat:{name:"Habitat module",detail:"+3 t payload limit",mass:2.8,capacity:3},
   docking:{name:"Docking adapter",detail:"Station module · 0.6 t",mass:.6},
   solar:{name:"Solar array",detail:"Station module · 0.8 t",mass:.8},
-  truss:{name:"Station truss",detail:"Station module · 1.2 t",mass:1.2}
+  truss:{name:"Station truss",detail:"Station module · 1.2 t",mass:1.2},
+  surfaceHub:{name:"Surface habitat",detail:"Planetary base · 1.8 t",mass:1.8},
+  surfaceLab:{name:"Surface laboratory",detail:"Planetary base · 1.3 t",mass:1.3},
+  surfacePower:{name:"Surface solar array",detail:"Planetary base · 0.7 t",mass:.7},
+  roverGarage:{name:"Rover garage",detail:"Planetary base · 1.1 t",mass:1.1}
 };
 const attachedParts=[];
 const stationKeys=new Set(["habitat","docking","solar","truss","radiator"]);
+const surfaceKeys=new Set(["surfaceHub","surfaceLab","surfacePower","roverGarage","radiator"]);
 const stationDirections=[[1,0,0,"right"],[-1,0,0,"left"],[0,1,0,"above"],[0,-1,0,"below"],[0,0,1,"front"],[0,0,-1,"back"]];
-const stations={earth:{inventory:[],modules:[]},marsOrbit:{inventory:[],modules:[]}};
+const stations={earth:{inventory:[],modules:[]},marsOrbit:{inventory:[],modules:[]},moonLanding:{inventory:[],modules:[]},marsLanding:{inventory:[],modules:[]}};
 let stationOrbit="earth",stationSelection=null;
 const coreMounts={airframe:"Airframe",engine:"Main engine",tank:"Main tank",fairing:"Nose fairing",servo:"Guidance servo",payload:"Payload bay"};
 let customPartNumber=0,partSerial=0;
@@ -142,6 +150,8 @@ const mountLevels=[-1.22,-.14,.88], mountSides=8, mountsPerRocket=mountLevels.le
 let pendingPart=null, selectedPart=null, hoveredMount=null;
 const fuels = {blue:{name:"Azure",p:100,e:100,h:75,color:"#83e9ff"},ion:{name:"Ghost",p:79,e:151,h:55,color:"#afa5ff"},red:{name:"Ember",p:137,e:82,h:155,color:"#ffac76"},custom:{name:"Lab blend",p:105,e:115,h:100,color:"#7dffba"}};
 const targets = {earth:{name:"Earth orbit",goal:8,speed:.50,color:"#5ae0ff"},moon:{name:"Moon flyby",goal:22,speed:.90,color:"#d6d8e8"},mars:{name:"Mars flyby",goal:38,speed:1.18,color:"#ed8769"},marsOrbit:{name:"Mars orbit",goal:45,speed:1.25,color:"#ed8769",capture:{maxAltitude:72,maxSpeed:2.25,cost:1}}};
+targets.moonLanding={name:"Moon landing",goal:19,speed:.78,color:"#d6d8e8",landing:{site:"moonLanding",gravity:.028}};
+targets.marsLanding={name:"Mars landing",goal:33,speed:1.04,color:"#ed8769",landing:{site:"marsLanding",gravity:.045}};
 const periodicRows = [
   "1:H 18:He",
   "1:Li 2:Be 13:B 14:C 15:N 16:O 17:F 18:Ne",
@@ -200,22 +210,39 @@ function completeMission(s){
   s.result=[s.config.mission.name+" achieved","Delivered "+s.config.payload.toFixed(1)+" t"+(manifest?" · "+manifest:" of payload")+".",true];
 }
 function deliverStationParts(s){
-  const orbit=s.config.mission===targets.earth?"earth":s.config.mission===targets.marsOrbit?"marsOrbit":null;
+  const surface=s.config.mission.landing;
+  const orbit=surface?.site??(s.config.mission===targets.earth?"earth":s.config.mission===targets.marsOrbit?"marsOrbit":null);
   if(!s.result?.[2]||!orbit||s.stationDeliveryRecorded)return;
   s.stationDeliveryRecorded=true;
-  const delivered=s.config.parts.filter(part=>stationKeys.has(part.key)&&!(s.separatedAt!==null&&hostChain(part.host,s.config.parts).some(parent=>partCatalog[parent.key].thrust)));
+  const eligible=surface?surfaceKeys:stationKeys;
+  const delivered=s.config.parts.filter(part=>eligible.has(part.key)&&!(s.separatedAt!==null&&hostChain(part.host,s.config.parts).some(parent=>partCatalog[parent.key].thrust)));
   stations[orbit].inventory.push(...delivered.map(part=>part.key));
   if(delivered.length){
     stationOrbit=orbit;stationSelection=null;
     byId("stationOrbit").value=orbit;
-    s.result[1]+=" "+delivered.length+" station "+(delivered.length===1?"part is":"parts are")+" now in orbital inventory.";
+    s.result[1]+=" "+delivered.length+" "+(surface?"base":"station")+" "+(delivered.length===1?"part is":"parts are")+" now in "+(surface?"surface":"orbital")+" inventory.";
     renderStation();
+  }
+}
+function advanceDescent(s,dt){
+  const {gravity}=s.config.mission.landing, braking=.16;
+  const desired=-Math.min(.24,.035+s.alt*.15);
+  if(!s.manualDescent)s.throttle=clamp((gravity+(desired-s.speed)*1.5)/braking,0,1);
+  const demand=s.throttle*.10*dt, available=Math.min(s.fuel,demand);
+  const power=demand>0?s.throttle*available/demand:0;
+  s.fuel-=available;
+  s.speed+=(braking*power-gravity)*dt;
+  s.alt=Math.max(0,s.alt+s.speed*dt);
+  if(s.alt===0){
+    if(Math.abs(s.speed)<=.085)completeMission(s);
+    else s.result=["Hard landing","Touchdown exceeded the safe descent speed of 0.08 km/s."];
   }
 }
 function advance(s,dt){
   const {engine,fuel,frame,dry,mission,payload}=s.config;
   const thrust=engine.thrust*fuel.p/100, onPad=s.t===0;
   s.t+=dt;
+  if(s.descending){advanceDescent(s,dt);return;}
   if(onPad&&payload>frame.cap){s.result=["Payload overload","The payload exceeds the airframe limit. Reduce mass or choose a larger frame."];return;}
   if(onPad&&thrust*s.throttle/(dry+s.config.initialFuel)<=.01){s.result=["Failed to lift off","Thrust could not overcome launch weight. Try a stronger engine or a lighter stack."];return;}
   const burn=Math.min(s.fuel,engine.burn*100/fuel.e*dt*s.throttle);
@@ -230,7 +257,10 @@ function advance(s,dt){
   if(s.t>=1.3&&s.config.servo&&s.config.guidanceLoad>s.config.servo.rating)s.result=["Loss of steering","Fit a guidance servo rated for the rocket’s liftoff mass or reduce the load."];
   else if(s.heat>=100)s.result=["Engine overheated","A cooler fuel blend can keep the engine running through ascent."];
   else if(mission.capture&&s.alt>mission.capture.maxAltitude)s.result=["Missed Mars orbit","The rocket left the capture window before circularizing."];
-  else if(!mission.capture&&s.alt>=mission.goal&&s.speed>=mission.speed)completeMission(s);
+  else if(!mission.capture&&s.alt>=mission.goal&&s.speed>=mission.speed){
+    if(mission.landing){s.descending=true;s.alt=2.4;s.speed=-.22;}
+    else completeMission(s);
+  }
   else if(s.fuel<=1e-8)s.result=["Fuel depleted","The rocket ran out of fuel before meeting both mission milestones."];
   else if(s.alt===0&&s.speed<0)s.result=["Vehicle lost","The rocket fell back to the pad."];
 }
@@ -242,9 +272,14 @@ function show(){
   byId("time").textContent="T+ "+String(Math.floor(s.t/60)).padStart(2,"0")+":"+String(Math.floor(s.t%60)).padStart(2,"0");
   byId("phase").textContent=s.result?(s.result[2]?"MISSION COMPLETE":s.result[0]==="Flight aborted"?"FLIGHT ABORTED":"MISSION FAILED"):running?(s.throttle===0?"COASTING":s.alt<12?"POWERED ASCENT":target==="earth"?"ORBITAL ASCENT":"TRANSFER BURN"):"ON THE PAD";
   byId("throttleOut").textContent=Math.round(s.throttle*100)+"%";
-  byId("stage").disabled=!running||!s.boosters||s.separatedAt!==null||s.alt<.05;
+  byId("stage").disabled=!running||s.descending||!s.boosters||s.separatedAt!==null||s.alt<.05;
   const mission=s.config.mission,window=mission.capture,captureButton=byId("capture"),status=byId("captureStatus");
   captureButton.hidden=status.hidden=!window;
+  if(mission.landing){
+    status.hidden=false;
+    status.textContent=s.descending?(s.manualDescent?"Manual descent · touchdown at 0.08 km/s or slower.":"Autopilot braking · moving throttle takes manual control."):"Transfer to the landing site. Keep fuel in reserve for descent.";
+    if(running&&s.descending){byId("phase").textContent="SURFACE DESCENT";byId("throttle").value=Math.round(s.throttle*100);}
+  }
   if(window){
     const ready=running&&captureReady(s);
     captureButton.disabled=!ready;
@@ -621,6 +656,7 @@ byId("launch").addEventListener("click",()=>{
 byId("reset").addEventListener("click",()=>{running=false;lock(false);refresh();setView("model");});
 byId("throttle").addEventListener("input",()=>{
   if(!running)return;
+  if(state.descending)state.manualDescent=true;
   state.throttle=Number(byId("throttle").value)/100;show();
 });
 byId("stage").addEventListener("click",()=>{
@@ -636,7 +672,7 @@ byId("capture").addEventListener("click",()=>{
 function stationPorts(station){
   if(!station.modules.length)return [{label:"Start a station core",position:[0,0,0]}];
   const module=station.modules.find(item=>item.id===stationSelection)??station.modules[0];
-  return stationDirections.map(([x,y,z,label])=>({
+  return stationDirections.filter(([,y])=>!targets[stationOrbit].landing||y===0).map(([x,y,z,label])=>({
     position:[module.position[0]+x,module.position[1]+y,module.position[2]+z],
     label:partCatalog[module.key].name+" #"+module.id+" · "+label
   })).filter(port=>!station.modules.some(item=>item.position.every((value,i)=>value===port.position[i])));
@@ -650,6 +686,9 @@ function setOptions(select,options){
 }
 function renderStation(message){
   const station=stations[stationOrbit],list=byId("stationParts");
+  const surface=!!targets[stationOrbit].landing;
+  byId("assemblyTitle").textContent=surface?"Surface base assembly":"Orbital assembly";
+  byId("assemblyHelp").textContent=surface?"Attach base modules in the hangar and land them here. Install delivered modules on the surface.":"Launch station modules to deliver them to this orbit’s inventory.";
   const counts=new Map();
   for(const key of station.inventory)counts.set(key,(counts.get(key)??0)+1);
   const ports=stationPorts(station);
@@ -665,7 +704,7 @@ function renderStation(message){
   }
   byId("installStationPart").disabled=running||!station.inventory.length||!ports.length;
   byId("removeStationPart").disabled=running||!stationSelection;
-  byId("stationStatus").textContent=message??(station.modules.length+" installed · "+station.inventory.length+" in orbital inventory");
+  byId("stationStatus").textContent=message??(station.modules.length+" installed · "+station.inventory.length+" in "+(surface?"surface":"orbital")+" inventory");
   modelDirty=true;
 }
 function connectedModules(modules){
@@ -709,6 +748,7 @@ byId("view").addEventListener("keydown",event=>{
     event.preventDefault();byId("stage").click();
   }else if(event.key==="ArrowUp"||event.key==="ArrowDown"){
     event.preventDefault();
+    if(state.descending)state.manualDescent=true;
     state.throttle=clamp(Math.round(100*state.throttle)+(event.key==="ArrowUp"?5:-5),0,100)/100;
     byId("throttle").value=state.throttle*100;show();
   }
@@ -780,7 +820,7 @@ function setView(mode){
   byId("showModel").setAttribute("aria-pressed",String(mode==="model"));byId("showFlight").setAttribute("aria-pressed",String(mode==="flight"));
   byId("showStation").setAttribute("aria-pressed",String(mode==="station"));
   byId("explode").hidden=byId("payloadView").hidden=mode==="station";
-  if(mode==="station"){renderStation();buildHint("Select a module to choose one of its six assembly ports. Drag the background to rotate.");}
+  if(mode==="station"){renderStation();buildHint("Select a module to choose an assembly port. Drag the background to rotate.");}
   updatePartTools();
   modelDirty=true;
 }
@@ -891,6 +931,7 @@ function drawModel(){
   modelDirty=false;model.width=pixelWidth;model.height=pixelHeight;
   modelCtx.setTransform(dpr,0,0,dpr,0,0);
   const inOrbit=viewMode==="station",modules=stations[stationOrbit].modules;
+  const onSurface=inOrbit&&!!targets[stationOrbit].landing;
   const bounds=Array.from({length:3},(_,i)=>[Math.min(0,...modules.map(part=>part.position[i])),Math.max(0,...modules.map(part=>part.position[i]))]);
   const extent=Math.max(...bounds.map(([min,max])=>max-min)),center=bounds.map(([min,max])=>(min+max)/2);
   const c=state.config, r=.65*c.frame.width, scale=inOrbit?Math.min(w,h)*zoom/(3.2+extent*1.5):Math.min(h/(payloadOnly?5.9:exploded?9.9:7.9),w/(payloadOnly?6.9:5.8))*zoom;
@@ -944,8 +985,19 @@ function drawModel(){
     for(const [x,y,g] of stars){modelCtx.fillStyle=g>.78?"#adccf1":"#60748d";modelCtx.fillRect(x*w,y*h,g>.85?2:1,1);}
     const light=modelCtx.createRadialGradient(w*.88,h*.92,2,w*.92,h*1.14,h*.47);
     light.addColorStop(0,stationOrbit==="earth"?"#387bac":"#a0523e");light.addColorStop(1,"#10162c");
-    modelCtx.fillStyle=light;modelCtx.beginPath();modelCtx.arc(w*.92,h*1.14,h*.47,0,Math.PI*2);modelCtx.fill();
-    if(!modules.length){modelCtx.fillStyle="#d6e7f9";modelCtx.font="15px system-ui";modelCtx.textAlign="center";modelCtx.fillText("Install a delivered module to start this station.",w/2,h*.46);}
+    if(onSurface){
+      modelCtx.fillStyle=stationOrbit==="moonLanding"?"#393f50":"#573b37";
+      modelCtx.beginPath();modelCtx.moveTo(0,h*.59);
+      for(let i=0;i<=24;i++)modelCtx.lineTo(w*i/24,h*(.61+.015*Math.sin(i*2.7)+.03*Math.cos(i*.7)));
+      modelCtx.lineTo(w,h);modelCtx.lineTo(0,h);modelCtx.fill();
+      modelCtx.beginPath();modelCtx.strokeStyle="#c6a99b38";
+      const span=Math.ceil(extent/2)+3;
+      for(let i=-span;i<=span;i++){line([i,-.40,-span],[i,-.40,span]);line([-span,-.40,i],[span,-.40,i]);}
+      modelCtx.stroke();
+    }else{
+      modelCtx.fillStyle=light;modelCtx.beginPath();modelCtx.arc(w*.92,h*1.14,h*.47,0,Math.PI*2);modelCtx.fill();
+    }
+    if(!modules.length){modelCtx.fillStyle="#d6e7f9";modelCtx.font="15px system-ui";modelCtx.textAlign="center";modelCtx.fillText(onSurface?"Land a rocket carrying base modules to begin.":"Install a delivered module to start this station.",w/2,h*.46);}
   }
   const aluminum=[182,210,232], blue=[97,177,225], gold=[240,181,98], violet=[181,152,245], metallic=[100,129,161];
   function payloadMesh(item,x,y,z,scale){
@@ -1048,6 +1100,20 @@ function drawModel(){
         const offset=.26*side;
         box(x+offset*Math.cos(angle),y,z+offset*Math.sin(angle),.38,.49,.11,[65,105,187],label,-angle);
       }
+    }else if(key==="surfaceHub"||key==="surfaceLab"){
+      const trim=key==="surfaceHub"?gold:blue;
+      box(x,y-.32,z,.99,.14,.84,metallic,label,-angle);
+      box(x,y-.01,z,.83,.51,.70,aluminum,label,-angle);
+      box(x,y+.21,z,.86,.13,.72,trim,label,-angle);
+      box(x,y+.03,z+.36,.39,.16,.035,[57,100,120],label);
+    }else if(key==="surfacePower"){
+      box(x,y-.20,z,.13,.34,.16,aluminum,label);
+      box(x,y+.01,z,1.04,.09,.67,metallic,label,-angle);
+      for(const side of [-1,1])box(x+.25*side,y+.075,z,.44,.035,.59,[65,105,187],label);
+    }else if(key==="roverGarage"){
+      box(x,y-.06,z,.94,.60,.76,metallic,label,-angle);
+      box(x,y-.10,z+.39,.62,.48,.04,[50,60,74],label);
+      box(x,y+.24,z,.98,.11,.81,gold,label,-angle);
     }else if(key==="truss"){
       for(const side of [-1,1]){
         const offset=side*.23;
@@ -1112,7 +1178,8 @@ function scene(now){
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const s=state,c=s.config,progress=clamp(s.alt/c.mission.goal,0,1),rise=reduceMotion.matches?0:progress;
-  const horizon=h*(.86+rise*.38);
+  const descending=s.descending, descentProgress=clamp(1-s.alt/2.4,0,1);
+  const horizon=descending?h*.84:h*(.86+rise*.38);
   const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#070c1c");sky.addColorStop(.72,"#132541");sky.addColorStop(1,"#29455d");
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
   for(const [x,y,g] of stars){ctx.globalAlpha=.21+g*.69;ctx.fillStyle=g>.78?"#9bd9ff":"#d8e8ff";ctx.fillRect(x*w,(y*h+rise*h*.28)%h,g>.92?2:1,g>.92?2:1);}
@@ -1126,13 +1193,13 @@ function scene(now){
   ctx.restore();
   ctx.strokeStyle="#a4d5ff42";ctx.setLineDash([4,7]);ctx.beginPath();ctx.ellipse(px,py,r*1.63,r*.48,-.25,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
   if(horizon<h+90){
-    ctx.fillStyle="#16243b";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++){ctx.lineTo(w*i/16,horizon-14+Math.sin(i*2.1)*11+Math.cos(i*.9)*14);}ctx.lineTo(w,h);ctx.fill();
+    ctx.fillStyle=descending?(target==="moonLanding"?"#414653":"#6e443c"):"#16243b";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++){ctx.lineTo(w*i/16,horizon-14+Math.sin(i*2.1)*11+Math.cos(i*.9)*14);}ctx.lineTo(w,h);ctx.fill();
     ctx.fillStyle="#0a1322";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++)ctx.lineTo(w*i/16,horizon+17+Math.sin(i*1.4)*9);ctx.lineTo(w,h);ctx.fill();
     ctx.fillStyle="#293751";ctx.fillRect(w*.37,horizon, w*.26,6);
     ctx.fillStyle="#81e8fc";for(let i=0;i<6;i++)ctx.fillRect(w*.38+i*w*.045,horizon+2,3,2);
   }
-  const x=w*(.5+rise*.11),y=h*(.86-rise*.31), body=15*c.frame.width, length=Math.min(122,h*.31)*(c.frame.width*.32+.68);
-  ctx.save();ctx.translate(x,y);ctx.rotate(rise*.47);
+  const x=w*(descending?.5:.5+rise*.11),y=h*(descending?.49+.35*descentProgress:.86-rise*.31), body=15*c.frame.width, length=Math.min(122,h*.31)*(c.frame.width*.32+.68);
+  ctx.save();ctx.translate(x,y);ctx.rotate(descending?0:rise*.47);
   if(running&&s.throttle>0){
     const flicker=reduceMotion.matches?0:Math.sin(now*.041)*8;
     const reach=(52+flicker)*(.3+.7*s.throttle);
@@ -1163,7 +1230,7 @@ function scene(now){
 }
 function loop(now){
   if(running){
-    if(previous!==null)accumulator+=Math.min((now-previous)/1000,.1)*(captureReady(state)?2:7);
+    if(previous!==null)accumulator+=Math.min((now-previous)/1000,.1)*(state.descending?4:captureReady(state)?2:7);
     previous=now;
     while(accumulator>=.05&&!state.result){advance(state,.05);accumulator-=.05;}
     if(state.result){running=false;lock(false);deliverStationParts(state);report(state.result[0],state.result[1],state.result[2]?"success":"fail");}
@@ -1225,12 +1292,15 @@ function validateSave(data){
   }
   for(const location of Object.keys(stations)){
     const station=data.stations[location];
+    const surface=!!targets[location].landing,eligible=surface?surfaceKeys:stationKeys;
+    if(surface&&station===undefined)continue;
     if(!Array.isArray(station?.modules)||!Array.isArray(station?.inventory)||station.modules.length>500||station.inventory.length>5000||
-      !station.inventory.every(key=>stationKeys.has(key)))fail();
+      !station.inventory.every(key=>eligible.has(key)))fail();
     const used=new Set(),ids=new Set();
     for(const module of station.modules){
-      if(!stationKeys.has(module?.key)||!Number.isSafeInteger(module.id)||module.id<1||ids.has(module.id)||
+      if(!eligible.has(module?.key)||!Number.isSafeInteger(module.id)||module.id<1||ids.has(module.id)||
         !Array.isArray(module.position)||module.position.length!==3||!module.position.every(n=>Number.isInteger(n)&&Math.abs(n)<=500)||
+        (surface&&module.position[1]!==0)||
         used.has(module.position.join(",")))fail();
       used.add(module.position.join(","));ids.add(module.id);
     }
@@ -1262,7 +1332,7 @@ function restoreGame(raw){
   selectedElements.clear();
   for(const symbol of data.elements)if(atomicSymbols.includes(symbol))selectedElements.add(symbol);
   updateElementSelection();
-  for(const orbit of Object.keys(stations))stations[orbit]=data.stations[orbit];
+  for(const orbit of Object.keys(stations))stations[orbit]=data.stations[orbit]??{inventory:[],modules:[]};
   stationOrbit=data.stationOrbit;stationSelection=null;byId("stationOrbit").value=stationOrbit;
   target=data.target;
   for(const button of targetButtons)button.setAttribute("aria-pressed",String(button.dataset.target===target));
