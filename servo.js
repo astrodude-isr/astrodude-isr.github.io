@@ -178,6 +178,30 @@ async function summarizeStl(file) {
   });
 }
 
+async function prepareImage(file) {
+  const maxPayload = 2 * 1024 * 1024;
+  if (file.size <= maxPayload) return file;
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement('canvas');
+    for (const maxSide of [1600, 900]) {
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext('2d', { alpha: false });
+      if (!context) throw new Error('Image resizing is unavailable');
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const resized = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      if (resized && resized.size <= maxPayload) return resized;
+    }
+    throw new Error('Image is too large after resizing');
+  } finally {
+    bitmap.close();
+  }
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const kind = mode.value;
@@ -188,8 +212,8 @@ form.addEventListener('submit', async event => {
   const textFile = file && /\.(txt|md|csv|json)$/i.test(file.name);
   const stlFile = file && /\.stl$/i.test(file.name);
   if (file && (!file.size || (!imageFile && !textFile && !stlFile) ||
-      file.size > (stlFile ? 64 * 1024 * 1024 : imageFile ? 2 * 1024 * 1024 : 32000))) {
-    status.textContent = 'Choose an STL up to 64 MB, an image up to 2 MB, or a text file up to 32 KB.';
+      file.size > (textFile ? 128 * 1024 : 64 * 1024 * 1024))) {
+    status.textContent = 'Choose an STL or image up to 64 MB, or a text file up to 128 KB.';
     return;
   }
   const settings = configurations[kind];
@@ -201,11 +225,18 @@ form.addEventListener('submit', async event => {
   status.textContent = settings.pending;
   try {
     if (imageFile) {
+      let image;
+      try {
+        image = await prepareImage(file);
+      } catch {
+        status.textContent = 'This image could not be resized. Try a smaller JPEG, PNG, or WebP.';
+        return;
+      }
       request.image = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(image);
       });
     } else if (stlFile) {
       try {
