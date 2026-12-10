@@ -137,6 +137,47 @@ input.addEventListener('keydown', event => {
   }
 });
 
+async function summarizeStl(file) {
+  const bytes = await file.arrayBuffer();
+  const view = new DataView(bytes);
+  const count = bytes.byteLength >= 84 ? view.getUint32(80, true) : 0;
+  const binary = count > 0 && bytes.byteLength === 84 + count * 50;
+  const minimum = [Infinity, Infinity, Infinity];
+  const maximum = [-Infinity, -Infinity, -Infinity];
+  let vertices = 0;
+  function addVertex(values) {
+    if (!values.every(Number.isFinite)) throw new Error('Invalid STL coordinates');
+    values.forEach((value, axis) => {
+      minimum[axis] = Math.min(minimum[axis], value);
+      maximum[axis] = Math.max(maximum[axis], value);
+    });
+    vertices++;
+  }
+  if (binary) {
+    for (let offset = 84; offset < bytes.byteLength; offset += 50) {
+      for (let vertex = offset + 12; vertex < offset + 48; vertex += 12) {
+        addVertex([0, 4, 8].map(axis => view.getFloat32(vertex + axis, true)));
+      }
+    }
+  } else {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    if (!/^\s*solid\b/i.test(text) || !/^\s*endsolid\b/im.test(text)) throw new Error('Invalid ASCII STL');
+    const facets = text.matchAll(/^\s*facet\b[\s\S]*?^\s*endfacet\b/gim);
+    for (const facet of facets) {
+      const points = [...facet[0].matchAll(/^[ \t]*vertex[ \t]+(\S+)[ \t]+(\S+)[ \t]+(\S+)[ \t]*\r?$/gim)];
+      if (points.length !== 3) throw new Error('Invalid STL facet');
+      for (const point of points) addVertex(point.slice(1).map(Number));
+    }
+  }
+  if (!vertices) throw new Error('Empty STL mesh');
+  return JSON.stringify({
+    format: binary ? 'binary STL' : 'ASCII STL',
+    triangleCount: vertices / 3,
+    boundingBox: { minimum, maximum, dimensions: maximum.map((value, axis) => value - minimum[axis]) },
+    units: 'Unspecified by STL. Report dimensions in model units unless the user supplies units.',
+  });
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const kind = mode.value;
@@ -145,9 +186,10 @@ form.addEventListener('submit', async event => {
   if ((!message && !file) || send.disabled || !endpoint) return;
   const imageFile = file && ['image/png', 'image/jpeg', 'image/webp'].includes(file.type);
   const textFile = file && /\.(txt|md|csv|json)$/i.test(file.name);
-  if (file && (!file.size || (!imageFile && !textFile) ||
-      file.size > (imageFile ? 2 * 1024 * 1024 : 32000))) {
-    status.textContent = 'Choose a JPEG, PNG or WebP image up to 2 MB, or a TXT, Markdown, CSV or JSON file up to 32 KB.';
+  const stlFile = file && /\.stl$/i.test(file.name);
+  if (file && (!file.size || (!imageFile && !textFile && !stlFile) ||
+      file.size > (stlFile ? 8 * 1024 * 1024 : imageFile ? 2 * 1024 * 1024 : 32000))) {
+    status.textContent = 'Choose an STL up to 8 MB, an image up to 2 MB, or a text file up to 32 KB.';
     return;
   }
   const settings = configurations[kind];
@@ -165,6 +207,13 @@ form.addEventListener('submit', async event => {
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    } else if (stlFile) {
+      try {
+        request.document = { name: file.name.slice(0, 196) + (file.name.length > 196 ? '.stl' : ''), content: await summarizeStl(file) };
+      } catch {
+        status.textContent = 'This STL could not be read. Try a valid ASCII or binary STL file.';
+        return;
+      }
     } else if (textFile) {
       const content = await file.text();
       if (!content.trim() || content.includes('\u0000')) {
