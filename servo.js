@@ -188,8 +188,8 @@ form.addEventListener('submit', async event => {
   const textFile = file && /\.(txt|md|csv|json)$/i.test(file.name);
   const stlFile = file && /\.stl$/i.test(file.name);
   if (file && (!file.size || (!imageFile && !textFile && !stlFile) ||
-      file.size > (stlFile ? 8 * 1024 * 1024 : imageFile ? 2 * 1024 * 1024 : 32000))) {
-    status.textContent = 'Choose an STL up to 8 MB, an image up to 2 MB, or a text file up to 32 KB.';
+      file.size > (stlFile ? 64 * 1024 * 1024 : imageFile ? 2 * 1024 * 1024 : 32000))) {
+    status.textContent = 'Choose an STL up to 64 MB, an image up to 2 MB, or a text file up to 32 KB.';
     return;
   }
   const settings = configurations[kind];
