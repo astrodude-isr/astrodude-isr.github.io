@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=2">
   <link rel="stylesheet" href="servo.css?v=attachments">
-  <script type="module" src="servo.js?v=attachments"></script>
+  <script type="module" src="servo.js?v=files"></script>
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -88,8 +88,8 @@
           <option value="image">Create image</option>
           <option value="audio">Create speech</option>
         </select>
-        <label class="servo-attachment">Attach an image (JPEG, PNG or WebP, up to 2 MB)
-          <input class="servo-upload" type="file" accept="image/jpeg,image/png,image/webp">
+        <label class="servo-attachment">Attach a file (TXT, Markdown, CSV, JSON, or an image)
+          <input class="servo-upload" type="file" accept=".txt,.md,.csv,.json,image/jpeg,image/png,image/webp">
         </label>
         <div class="servo-compose">
           <textarea aria-label="Message to SERVO" placeholder="Ask SERVO a question…" maxlength="1500" rows="2"></textarea>

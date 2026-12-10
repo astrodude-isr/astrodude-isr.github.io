@@ -143,26 +143,35 @@ form.addEventListener('submit', async event => {
   const file = kind === 'chat' ? upload.files[0] : null;
   const message = input.value.trim();
   if ((!message && !file) || send.disabled || !endpoint) return;
-  if (file && (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
-      !file.size || file.size > 2 * 1024 * 1024)) {
-    status.textContent = 'Choose a JPEG, PNG or WebP image up to 2 MB.';
+  const imageFile = file && ['image/png', 'image/jpeg', 'image/webp'].includes(file.type);
+  const textFile = file && /\.(txt|md|csv|json)$/i.test(file.name);
+  if (file && (!file.size || (!imageFile && !textFile) ||
+      file.size > (imageFile ? 2 * 1024 * 1024 : 32000))) {
+    status.textContent = 'Choose a JPEG, PNG or WebP image up to 2 MB, or a TXT, Markdown, CSV or JSON file up to 32 KB.';
     return;
   }
   const settings = configurations[kind];
-  const current = { role: 'user', content: message || 'Describe this image.' };
+  const current = { role: 'user', content: message || (imageFile ? 'Describe this image.' : 'Summarize this file.') };
   const request = kind === 'chat' ? { messages: [...history, current] } : { kind, prompt: message };
   send.disabled = mode.disabled = true;
   clearMemory.disabled = true;
   upload.disabled = true;
   status.textContent = settings.pending;
   try {
-    if (file) {
+    if (imageFile) {
       request.image = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    } else if (textFile) {
+      const content = await file.text();
+      if (!content.trim() || content.includes('\u0000')) {
+        status.textContent = 'Choose a non-empty text file.';
+        return;
+      }
+      request.document = { name: file.name.slice(0, 200), content };
     }
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -182,7 +191,7 @@ form.addEventListener('submit', async event => {
     if (kind === 'chat') {
       const { reply } = await response.json();
       if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty reply');
-      addMessage('You', file ? current.content + ' (Image attached)' : message);
+      addMessage('You', file ? current.content + ' (Attached: ' + file.name + ')' : message);
       addMessage('SERVO', reply);
       history = [...history, current, { role: 'assistant', content: reply.slice(0, 3500) }].slice(-12);
       if (file) upload.value = '';
