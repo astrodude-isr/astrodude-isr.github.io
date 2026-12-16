@@ -1179,6 +1179,7 @@ function scene(now){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const s=state,c=s.config,progress=clamp(s.alt/c.mission.goal,0,1),rise=reduceMotion.matches?0:progress;
   const descending=s.descending, descentProgress=clamp(1-s.alt/2.4,0,1);
+  const lunar=c.mission===targets.moon||c.mission===targets.moonLanding;
   const horizon=descending?h*.84:h*(.86+rise*.38);
   const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#070c1c");sky.addColorStop(.72,"#132541");sky.addColorStop(1,"#29455d");
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
@@ -1186,15 +1187,31 @@ function scene(now){
   ctx.globalAlpha=1;
   const px=w*.79,py=h*.29,r=Math.min(w*.13,h*.22);
   const planetLight=ctx.createRadialGradient(px-r*.55,py-r*.55,1,px,py,r*1.1);
-  planetLight.addColorStop(0,c.mission.color);planetLight.addColorStop(.65,target==="earth"?"#225a89":target==="moon"?"#676e84":"#864738");planetLight.addColorStop(1,"#101329");
+  planetLight.addColorStop(0,lunar?"#e8e6e0":c.mission.color);
+  planetLight.addColorStop(.65,lunar?"#777674":c.mission===targets.earth?"#225a89":"#864738");
+  planetLight.addColorStop(1,lunar?"#242426":"#101329");
   ctx.save();ctx.shadowColor=c.mission.color;ctx.shadowBlur=17;ctx.fillStyle=planetLight;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();ctx.restore();
   ctx.save();ctx.beginPath();ctx.arc(px,py,r-.5,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.13;ctx.strokeStyle="#d5eeff";
-  for(let i=0;i<11;i++){ctx.beginPath();ctx.ellipse(px+i*r*.016,py+(i-5)*r*.13,r,.12*r,-.34,0,Math.PI*2);ctx.stroke();}
+  if(lunar){
+    for(const [dx,dy,size] of [[-.38,-.43,.18],[.15,-.35,.12],[-.08,.17,.28],[.47,.24,.13],[-.54,.37,.10],[.18,.56,.15]]){
+      ctx.beginPath();ctx.ellipse(px+dx*r,py+dy*r,size*r,size*r*.72,-.38,0,Math.PI*2);
+      ctx.globalAlpha=.33;ctx.fillStyle="#343438";ctx.fill();
+      ctx.globalAlpha=.5;ctx.strokeStyle="#dbd8ce";ctx.stroke();
+    }
+  }else{
+    for(let i=0;i<11;i++){ctx.beginPath();ctx.ellipse(px+i*r*.016,py+(i-5)*r*.13,r,.12*r,-.34,0,Math.PI*2);ctx.stroke();}
+  }
   ctx.restore();
   ctx.strokeStyle="#a4d5ff42";ctx.setLineDash([4,7]);ctx.beginPath();ctx.ellipse(px,py,r*1.63,r*.48,-.25,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
   if(horizon<h+90){
-    ctx.fillStyle=descending?(target==="moonLanding"?"#414653":"#6e443c"):"#16243b";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++){ctx.lineTo(w*i/16,horizon-14+Math.sin(i*2.1)*11+Math.cos(i*.9)*14);}ctx.lineTo(w,h);ctx.fill();
-    ctx.fillStyle="#0a1322";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++)ctx.lineTo(w*i/16,horizon+17+Math.sin(i*1.4)*9);ctx.lineTo(w,h);ctx.fill();
+    ctx.fillStyle=descending?(lunar?"#706e69":"#6e443c"):"#16243b";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++){ctx.lineTo(w*i/16,horizon-14+Math.sin(i*2.1)*11+Math.cos(i*.9)*14);}ctx.lineTo(w,h);ctx.fill();
+    ctx.fillStyle=descending&&lunar?"#454440":"#0a1322";ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=16;i++)ctx.lineTo(w*i/16,horizon+17+Math.sin(i*1.4)*9);ctx.lineTo(w,h);ctx.fill();
+    if(descending&&lunar){
+      for(const [x,offset,size] of [[.12,24,.09],[.27,36,.055],[.73,28,.07],[.89,45,.105]]){
+        ctx.beginPath();ctx.ellipse(w*x,horizon+offset,w*size,6,0,0,Math.PI*2);
+        ctx.fillStyle="#2d2c2a";ctx.fill();ctx.strokeStyle="#8b8880";ctx.stroke();
+      }
+    }
     ctx.fillStyle="#293751";ctx.fillRect(w*.37,horizon, w*.26,6);
     ctx.fillStyle="#81e8fc";for(let i=0;i<6;i++)ctx.fillRect(w*.38+i*w*.045,horizon+2,3,2);
   }
