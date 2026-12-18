@@ -257,7 +257,7 @@ form.addEventListener('submit', async event => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
-      signal: AbortSignal.timeout(55000),
+      signal: AbortSignal.timeout(kind === 'chat' ? 180000 : 55000),
     });
     if (response.status === 429) {
       status.textContent = 'Too many requests. Try again in a minute.';
