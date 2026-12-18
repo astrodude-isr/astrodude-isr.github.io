@@ -14,6 +14,17 @@ const upload = form.querySelector('.servo-upload');
 const attachment = form.querySelector('.servo-attachment');
 const memoryKey = 'isr-servo-memory-v1';
 const endpoint = servo.dataset.endpoint;
+const updateScreen = document.createElement('section');
+updateScreen.className = 'servo-reply';
+updateScreen.setAttribute('role', 'status');
+const updateTitle = document.createElement('strong');
+updateTitle.textContent = 'SERVO is updating';
+const updateMessage = document.createElement('p');
+updateMessage.textContent = 'Your chat will be available again when the update finishes.';
+updateScreen.append(updateTitle, updateMessage);
+updateScreen.hidden = true;
+form.before(updateScreen);
+let updating = false;
 let history = [];
 const mascotUrl = servo.querySelector('.servo-identity img').src;
 const configurations = {
@@ -26,9 +37,31 @@ function setOpen(open) {
   panel.hidden = !open;
   launcher.setAttribute('aria-expanded', String(open));
   if (!open) return launcher.focus();
+  void checkUpdate();
   if (!endpoint) status.textContent = 'AI chat will be available when the server is connected.';
   (input.disabled ? close : input).focus();
 }
+
+function showUpdate(active) {
+  updating = active;
+  updateScreen.hidden = !active;
+  form.style.display = active ? 'none' : '';
+}
+
+async function checkUpdate() {
+  if (!endpoint || panel.hidden || document.hidden) return;
+  try {
+    const response = await fetch(new URL('/health', new URL(endpoint, location.href)), {
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.ok) showUpdate((await response.json()).updating === true);
+  } catch {
+    // A connection failure does not indicate scheduled maintenance.
+  }
+}
+
+void checkUpdate();
+setInterval(checkUpdate, 15000);
 
 function addMessage(speaker, message) {
   const entry = document.createElement('p');
@@ -52,6 +85,38 @@ function addMessage(speaker, message) {
   log.append(entry);
   log.scrollTop = log.scrollHeight;
   return entry;
+}
+
+async function readLiveReply(response, append) {
+  let reply = '';
+  let pending = '';
+  let finished = false;
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    pending += chunk;
+    const lines = pending.split('\n');
+    pending = lines.pop();
+    let delta = '';
+    for (const line of lines) {
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') {
+        finished = true;
+        break;
+      }
+      const event = JSON.parse(data);
+      if (event.error) throw new Error('Reply stream failed');
+      const text = event.choices?.[0]?.delta?.content ?? event.response;
+      if (typeof text === 'string') delta += text;
+      if (['stop', 'length'].includes(event.choices?.[0]?.finish_reason)) finished = true;
+    }
+    if (delta) {
+      reply += delta;
+      append(delta);
+    }
+    if (finished) break;
+  }
+  if (!finished || !reply.trim()) throw new Error('Incomplete reply');
+  return reply;
 }
 
 function addMedia(url, kind, prompt, filename) {
@@ -204,6 +269,7 @@ async function prepareImage(file) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (updating) return;
   const kind = mode.value;
   const file = kind === 'chat' ? upload.files[0] : null;
   const message = input.value.trim();
@@ -218,7 +284,8 @@ form.addEventListener('submit', async event => {
   }
   const settings = configurations[kind];
   const current = { role: 'user', content: message || (imageFile ? 'Describe this image.' : 'Summarize this file.') };
-  const request = kind === 'chat' ? { messages: [...history, current] } : { kind, prompt: message };
+  const request = kind === 'chat' ? { messages: [...history, current], stream: true } : { kind, prompt: message };
+  let liveText;
   send.disabled = mode.disabled = true;
   clearMemory.disabled = true;
   upload.disabled = true;
@@ -265,14 +332,33 @@ form.addEventListener('submit', async event => {
     }
     if (!response.ok) {
       const detail = await response.json().catch(() => ({}));
+      if (response.status === 503 && detail.code === 'updating') {
+        showUpdate(true);
+        status.textContent = '';
+        return;
+      }
       console.warn('SERVO request unavailable:', kind, response.status, detail.code ?? '');
       throw new Error('Request failed');
     }
     if (kind === 'chat') {
-      const { reply } = await response.json();
+      const userText = file ? current.content + ' (Attached: ' + file.name + ')' : message;
+      const streaming = response.headers.get('Content-Type')?.includes('text/event-stream');
+      const reply = streaming ? await readLiveReply(response, delta => {
+        if (!liveText) {
+          addMessage('You', userText);
+          liveText = document.createTextNode('');
+          addMessage('SERVO', liveText);
+          status.textContent = 'SERVO is writing…';
+        }
+        const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+        liveText.appendData(delta);
+        if (follow) log.scrollTop = log.scrollHeight;
+      }) : (await response.json()).reply;
       if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty reply');
-      addMessage('You', file ? current.content + ' (Attached: ' + file.name + ')' : message);
-      addMessage('SERVO', reply);
+      if (!liveText) {
+        addMessage('You', userText);
+        addMessage('SERVO', reply);
+      }
       history = [...history, current, { role: 'assistant', content: reply.slice(0, 3500) }].slice(-12);
       if (file) upload.value = '';
       if (remember.checked && !saveMemory()) {
@@ -295,7 +381,8 @@ form.addEventListener('submit', async event => {
     if (input.value.trim() === message) input.value = '';
     status.textContent = '';
   } catch {
-    status.textContent = 'SERVO could not finish. Your prompt is ready to retry.';
+    status.textContent = liveText ? 'The reply was interrupted. Your prompt is ready to retry.' :
+      'SERVO could not finish. Your prompt is ready to retry.';
   } finally {
     send.disabled = mode.disabled = false;
     clearMemory.disabled = false;
