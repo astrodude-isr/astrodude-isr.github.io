@@ -7,3 +7,10 @@
 .projects .card>p:not(.card-kicker){margin:10px 0 0;color:#99938a;font:9px/1.8 var(--mono)}
 .projects .text-link{margin-top:18px}
 @media(max-width:700px){nav a:first-child{display:inline}nav{gap:10px}nav .nav-play{display:none}.projects{padding:55px 0 75px}}
+
+.partnership{padding:65px 0;display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:clamp(24px,5vw,64px);border-top:1px solid var(--line)}
+.partnership h2{margin:15px 0;font:500 clamp(30px,4vw,48px)/1.08 var(--display);letter-spacing:-1.5px}
+.partnership h2 em{font-style:normal;color:var(--gold)}
+.partnership-copy>p:not(.eyebrow){color:#aaa49a;font-size:14px;line-height:1.8}
+.partnership img{display:block;width:100%;height:auto;border:1px solid #d7ad6055;border-radius:4px}
+@media(max-width:700px){.partnership{grid-template-columns:1fr;padding:42px 0;gap:20px}.partnership img{grid-row:1}}
